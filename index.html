@@ -1034,7 +1034,7 @@ app.addEventListener('change',e=>{const t=e.target,f=t.dataset.f,i=+t.dataset.i;
   if(V.name==='edit'){const d=V.d;
     if(f==='ecat'){d.cat[i]=t.value;for(let j=i+1;j<3;j++)d.cat[j]='';keepY(vEdit)}
     else if(f==='tu')d.tu=t.value;
-    else if(f==='iunit'){d.ings[i].unit=t.value;upd()}
+    else if(f==='iunit'){d.ings[i].unit=t.value;if(['少々','適量','お好みで'].includes(t.value)){d.ings[i].qty='';const q=document.querySelector(`[data-f=iqty][data-i="${i}"]`);if(q)q.value=''}upd()}
     else if(f==='iname'){const g=findIng(t.value),row=d.ings[i];if(g&&row.unit==='g'&&g.unit!=='g'){row.unit=g.unit;const sl=document.querySelector(`[data-f=iunit][data-i="${i}"]`);if(sl){const us=allUnits(Object.keys(g.w||{}));sl.innerHTML=us.map(u=>`<option ${u===row.unit?'selected':''}>${esc(u)}</option>`).join('')}upd()}}}
   if(V.name==='ing'&&t.id==='gunit'){rebase(t.value);return}
   if(V.name==='settings'&&f==='age'){prof().age=+t.value;saveSettings();render()}
