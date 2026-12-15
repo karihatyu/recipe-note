@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>レシピノート</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -108,26 +108,34 @@ h2 .rt{color:var(--mute);font-weight:400}
 .title-in{border:0;border-bottom:2.5px solid var(--pink);border-radius:0;font-size:24px;font-weight:700;padding:6px 2px}
 .lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--mute);margin:16px 0 6px}
 .lbl button{color:var(--org);font-weight:700;font-size:12.5px}
-.erow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;margin-top:16px;align-items:start}
-.photo{width:96px;height:96px;border:2px dashed #f0c4d0;border-radius:18px;position:relative;cursor:pointer;font-size:12px;text-align:center;color:var(--pink)}
+.erow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;margin-top:14px;align-items:start}
+.photo{width:92px;height:92px;border:2px dashed #f0c4d0;border-radius:18px;position:relative;cursor:pointer;font-size:12px;text-align:center;color:var(--pink)}
 .photo input{display:none}
 .photo .rm{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;font-size:16px}
 .inl{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .inl>span{white-space:nowrap;font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:6px}
+.tm{display:flex;gap:4px}
 .fld{position:relative;flex:1;display:block}
-.fld small{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:11.5px;color:var(--mute);pointer-events:none}
-.fld input{text-align:right;height:44px;padding:0 12px 0 70px;line-height:44px}
-.inl select{height:44px;padding-top:0;padding-bottom:0}
-.kbox{background:var(--orgs);border-radius:14px;padding:7px 14px;margin-top:10px;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
-.kbox b{font-size:20px;color:var(--org);font-weight:700;line-height:1.3}
-.kbox .s{font-size:11px;color:var(--mute);flex:1 1 200px;text-align:right}
-.irow{display:grid;grid-template-columns:40px minmax(0,1fr) 54px 80px 26px;gap:6px;align-items:center;margin-top:6px}
-.irow input,.irow select{padding:10px 8px;border-radius:12px;font-size:16px}
-.irow select{padding-right:22px;background-position:right 7px center}
-.irow .iqty{text-align:center}
-.symb{height:44px;border:1.5px solid var(--line);border-radius:12px;color:var(--org);font-size:16px}
-.symb .d{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--mute)}
-.x{color:#cdbfc3;font-size:20px;height:44px}
+.fld small,.fld i{position:absolute;top:50%;transform:translateY(-50%);font-size:10.5px;color:var(--mute);pointer-events:none;font-style:normal;white-space:nowrap}
+.fld small{left:8px}.fld i{right:8px}
+.fld input{text-align:right;height:40px;font-size:15px;padding:0 8px 0 52px;border-radius:12px}
+.fld.sv input{padding:0 32px 0 34px}
+.tm select{width:52px;flex:none;height:40px;padding:0 16px 0 7px;font-size:14px;border-radius:12px;background-position:right 5px center}
+.kbox{background:var(--orgs);border-radius:12px;padding:4px 10px;margin-top:6px;line-height:1.35}
+.kbox .t{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;color:var(--mute)}
+.kbox b{font-size:17px;color:var(--org);font-weight:700}
+.kbox .s{display:block;font-size:10px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow{display:grid;grid-template-columns:34px minmax(0,1fr) 46px 72px 22px;gap:4px;align-items:center;margin-top:5px}
+.irow input,.irow select{height:36px;padding:0 8px;border-radius:10px;font-size:14px}
+.irow select{padding-right:20px;background-position:right 6px center}
+.irow .iqty{text-align:center;padding:0 4px}
+.symb{height:36px;border:1.5px solid var(--line);border-radius:10px;color:var(--org);font-size:15px;display:grid;place-items:center;line-height:1}
+.symb .d,.pop .d{display:block;width:5px;height:5px;border-radius:50%;background:var(--mute)}
+.x{color:#cdbfc3;font-size:18px;height:36px}
+.pop{position:absolute;z-index:25;background:#fff;border:1.5px solid var(--pink);border-radius:10px;box-shadow:0 8px 20px -8px rgba(227,135,159,.6);display:flex;flex-direction:column;overflow:hidden}
+.pop button{height:34px;display:grid;place-items:center;color:var(--org);font-size:16px;border-bottom:1px solid var(--line)}
+.pop button:last-child{border-bottom:0}.pop button.on{background:var(--soft)}
 .hint{grid-column:2/-1;font-size:11px;color:var(--org);margin-top:-3px;text-align:left}
 .hint:empty{display:none}
 .hint.warn{color:var(--pink);text-decoration:underline dotted}
@@ -137,19 +145,25 @@ h2 .rt{color:var(--mute);font-weight:400}
 .sug button{display:flex;justify-content:space-between;width:100%;padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;min-height:44px;align-items:center}
 .sug button span{font-size:11px;color:#c9babe;white-space:nowrap;margin-left:8px}
 .sug .cl{justify-content:center;color:var(--mute);font-size:12px;border:0;min-height:36px}
-.addl{display:flex;align-items:center;gap:10px;color:var(--pink);font-weight:700;margin-top:12px;min-height:44px;font-size:14px}
-.addl span{width:36px;height:36px;border:1.5px solid var(--pink);border-radius:10px;display:grid;place-items:center;font-size:20px}
+.addl{display:flex;align-items:center;gap:8px;color:var(--pink);font-weight:700;margin-top:8px;min-height:36px;font-size:13px}
+.addl span{width:30px;height:30px;border:1.5px solid var(--pink);border-radius:10px;display:grid;place-items:center;font-size:20px}
 .syms{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
-.syms button{width:38px;height:38px;border:1.5px solid var(--line);border-radius:10px;color:var(--org);font-size:16px}
-.srow{display:grid;grid-template-columns:30px minmax(0,1fr) 26px 26px;gap:8px;align-items:center;margin-top:10px}
-.srow .num{width:30px;height:30px;font-size:14px}
-.srow textarea{resize:none;min-height:48px;field-sizing:content;font-size:16px}
-.illb{grid-column:2/3;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--pink);min-height:36px;margin-top:-2px}
-.illb span.i{width:40px;height:40px;border:1.5px solid var(--line);border-radius:10px;padding:2px;background:#fff}
-.illg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 14px}
-.illg button{border:1.5px solid var(--line);border-radius:12px;padding:4px 2px 6px;font-size:10.5px;color:var(--ink);background:#fff}
+.syms button{width:34px;height:34px;border:1.5px solid var(--line);border-radius:10px;color:var(--org);font-size:16px}
+.srow{display:grid;grid-template-columns:24px minmax(0,1fr) 22px 22px;gap:5px;align-items:center;margin-top:6px}
+.srow .num{width:24px;height:24px;font-size:12px}
+.srow textarea{resize:none;min-height:38px;field-sizing:content;font-size:14px;padding:7px 10px;border-radius:10px;line-height:1.5}
+.illb{grid-column:2/3;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--pink);min-height:26px;margin-top:-2px}
+.illb span.i{width:32px;height:32px;border:1.5px solid var(--line);border-radius:10px;padding:2px;background:#fff}
+.illg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:4px 0 10px}
+.illg button{border:1.5px solid var(--line);border-radius:10px;padding:2px 1px 3px;font-size:8.5px;line-height:1.2;color:var(--ink);background:#fff;white-space:nowrap;overflow:hidden}
 .illg button.on{border-color:var(--pink);background:var(--soft)}
-.illh{font-size:13px;font-weight:700;color:var(--org);margin-top:6px}
+.illh{font-size:12px;font-weight:700;color:var(--org);margin-top:4px}
+.sheet.half{max-height:52vh;display:flex;flex-direction:column;padding-top:12px}
+.shd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.shd h3{margin:0;font-size:15px}
+.shd button{min-height:36px;font-size:13.5px;color:var(--ink)}
+.shd .nn{color:var(--pink)}
+.illsc{overflow:auto;flex:1;padding-top:4px}
 .mv{display:flex;flex-direction:column;color:var(--pink);font-size:13px}
 .mv button{height:24px}
 .warnline{color:var(--pink);font-size:12.5px;margin-top:8px}
@@ -254,7 +268,9 @@ const STEAM=(xs,y)=>xs.map(x=>`<path d="M${x} ${y}c-3-3 3-5.5 0-9s3-5 0-8" strok
 /* フライパン */
 const PAN=p=>`<path d="M74 53l16-8" stroke="#c9bcc1" stroke-width="3.4"/><path d="M80 50.3l11.5-5.8a3.4 3.4 0 0 1 3 6l-11.5 5.8z" fill="url(#${p}hd)"/><path d="M14 54c1 10 5 18 12 20h40c7-2 11-10 12-20" fill="url(#${p}pb)"/><ellipse cx="46" cy="54" rx="32" ry="10" fill="url(#${p}pb)"/><ellipse cx="46" cy="54.5" rx="28" ry="7.6" fill="url(#${p}pi)"/><path d="M20 52a28 7.6 0 0 1 16-5.2" stroke="#fff" stroke-width="1.6"/>`;
 const EGG=p=>`<path d="M23 55c-2-4 3-7 7-6 3-3 10-2 11 2 4 1 4 6 0 7-2 3-9 3-12 1-4 1-7-1-6-4z" fill="#fff"/><circle cx="31" cy="53.6" r="4.4" fill="#ffc55e" stroke="#eda23f" stroke-width="1.2"/><circle cx="29.6" cy="52.2" r="1.2" fill="#fff" stroke="none"/><g transform="rotate(-12 58 54)"><rect x="49" y="50.5" width="19" height="7" rx="3.5" fill="#f2967f" stroke="#d7735f"/><path d="M53 51.5l-1.6 5M58 51.5l-1.6 5M63 51.5l-1.6 5" stroke="#d7735f" stroke-width="1.1"/></g>`;
-const STIR=p=>`<circle cx="30" cy="54" r="3.2" fill="url(#${p}ca)" stroke="#e07a3c" stroke-width="1"/><circle cx="54" cy="56" r="3" fill="url(#${p}ca)" stroke="#e07a3c" stroke-width="1"/><path d="M38 56c2-3 6-3 8 0" stroke="#9fc488" stroke-width="2.6"/><path d="M22 57c2-2.6 5-2.6 7 0" stroke="#9fc488" stroke-width="2.6"/><path d="M44 51c3 1.6 6 1.6 8 0" stroke="#f3e6c9" stroke-width="2.6"/><circle cx="35" cy="41" r="2.2" fill="url(#${p}ca)" stroke="#e07a3c" stroke-width=".9"/><path d="M47 38c2-2 4-2 5.6 0" stroke="#9fc488" stroke-width="2.2"/><path d="M28 39l-2-3M41 35v-3M56 39l2-3" stroke="#f3b9c7"/><path d="M84 12L60 44" stroke-width="3.6"/><path d="M84 12L60 44" stroke="#f2c3a2" stroke-width="2"/><path d="M57.5 41.5l7 5.2-6 8-8-5.6z" fill="url(#${p}hd)"/>`;
+const SPATULA=(p,x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-2.6" y="-46" width="5.2" height="34" rx="2.6" fill="url(#${p}hd)"/><path d="M-2.6-14C-8.5-12-9.5 0-7.6 8-5.4 15 5.4 15 7.6 8 9.5 0 8.5-12 2.6-14z" fill="url(#${p}hd)"/><path d="M0-9V9M-3.6-5V5" stroke="#f8dcc6" stroke-width="1.2"/><path d="M-1-42v26" stroke="#f8dcc6" stroke-width="1.2"/></g>`;
+const STIR=p=>`<circle cx="28" cy="55" r="3.4" fill="url(#${p}ca)" stroke="#e07a3c" stroke-width="1"/><circle cx="58" cy="57" r="3.2" fill="url(#${p}ca)" stroke="#e07a3c" stroke-width="1"/><path d="M36 57c2.4-3.4 6.6-3.4 9 0" stroke="#9fc488" stroke-width="2.8"/><path d="M19 57.5c2-2.8 5.4-2.8 7.4 0" stroke="#9fc488" stroke-width="2.6"/><path d="M45 51.5c3 1.8 6.4 1.8 9 0" stroke="#f1e2c4" stroke-width="2.8"/><circle cx="34" cy="40" r="2.4" fill="url(#${p}ca)" stroke="#e07a3c" stroke-width=".9"/><path d="M22 41c2-2.4 4.6-2.4 6.4 0" stroke="#9fc488" stroke-width="2.2"/><path d="M27 33l-2-3M40 31v-3M18 35l-2.6-2" stroke="#f3b9c7"/>`+SPATULA(p,57,52,36);
+const WHISK=(p,x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})">${[3,7,11].map(w=>`<path d="M0-16C-${w}-6-${w} 10 0 15 ${w} 10 ${w}-6 0-16z" stroke="#b7abb0" stroke-width="1.4"/>`).join('')}<path d="M0-16v31" stroke="#b7abb0" stroke-width="1.4"/><rect x="-3.4" y="-21" width="6.8" height="5" rx="1.5" fill="#e6dde1"/><rect x="-3.2" y="-44" width="6.4" height="24" rx="3.2" fill="#f6c0cd"/><path d="M-1-40v16" stroke="#fff" stroke-width="1.4"/></g>`;
 /* 鍋 */
 const POT=p=>`<path d="M18 49H10a3.5 3.5 0 0 0 0 7h8M74 49h8a3.5 3.5 0 0 1 0 7h-8" fill="url(#${p}po)" stroke-width="1.8"/><path d="M18 44v26c0 6 4 10 10 10h36c6 0 10-4 10-10V44z" fill="url(#${p}po)"/><path d="M23 50v20" stroke="#fff" stroke-width="2.4"/><ellipse cx="46" cy="44" rx="28" ry="6.4" fill="#fff"/>`;
 const WATER=p=>`<ellipse cx="46" cy="45" rx="24.5" ry="4.4" fill="#fdf1f4" stroke="#f3c3cf" stroke-width="1.2"/><circle cx="36" cy="44" r="2.2" fill="#fff"/><circle cx="50" cy="45.5" r="2.6" fill="#fff"/><circle cx="58" cy="43.6" r="1.6" fill="#fff"/><circle cx="40" cy="34" r="2.6" fill="#fff"/><circle cx="52" cy="29" r="2" fill="#fff"/><circle cx="46" cy="22" r="1.6" fill="#fff"/>`+STEAM([30,62],30);
@@ -265,7 +281,7 @@ const OTHERS={
  boil:p=>POT(p)+WATER(p)+STOVE(3,p),
  steam:p=>`<path d="M20 64v10c0 5 4 8 9 8h34c5 0 9-3 9-8V64z" fill="url(#${p}po)"/><rect x="15" y="46" width="62" height="20" rx="6" fill="url(#${p}bm)"/><path d="M15 56h62M24 47v18M34 47v18M44 47v18M54 47v18M64 47v18" stroke="#dfb27c" stroke-width="1"/><path d="M14 47c0-9 14-15 32-15s32 6 32 15z" fill="url(#${p}bm)"/><path d="M22 42c4-4 12-7 22-7M50 35c8 1 16 3 21 7" stroke="#dfb27c" stroke-width="1"/><ellipse cx="46" cy="31.6" rx="5" ry="2.4" fill="#e3b885"/>`+STEAM([24,68],28)+STOVE(2,p),
  deep:p=>`<path d="M14 44v24c0 7 5 12 12 12h40c7 0 12-5 12-12V44z" fill="url(#${p}po)"/><path d="M15.6 50h60.8v18c0 6-4.6 10.4-10.4 10.4H26c-5.8 0-10.4-4.4-10.4-10.4z" fill="url(#${p}oi)" stroke="none"/><ellipse cx="46" cy="44" rx="32" ry="6.4" fill="#fff"/><ellipse cx="46" cy="45.2" rx="28.6" ry="4.4" fill="url(#${p}oi)" stroke="#eab45f" stroke-width="1"/><path d="M28 46c-2-5 3-8 7-6 2-3 8-2 8 2 3 1 3 5 0 6-3 2-12 2-15-2z" fill="url(#${p}ka)" stroke="#c97a3c"/><path d="M50 47c-1-4 3-6 6-5 2-2 7-1 7 2 3 1 2 5-1 5-3 1-10 1-12-2z" fill="url(#${p}ka)" stroke="#c97a3c"/><circle cx="24" cy="44" r="1.3" fill="#fff"/><circle cx="45" cy="43" r="1.6" fill="#fff"/><circle cx="67" cy="44.6" r="1.2" fill="#fff"/><path d="M78 8L54 42M84 11L58 44" stroke="#d99a76" stroke-width="2.6"/>`+STOVE(2,p),
- mix:p=>BOWL(p,`<ellipse cx="48" cy="51" rx="33" ry="6" fill="#fff1c9" stroke="none"/><path d="M30 51c6-3 12 3 18 0s12 3 18 0" stroke="#f1d394" stroke-width="1.4"/>`)+`<path d="M74 6L58 34" stroke-width="5"/><path d="M74 6L58 34" stroke="url(#${p}hd)" stroke-width="3.4"/><path d="M58 34c-8 2-16 9-14 15 3 5 13 0 17-9M58 34c-3 6-6 14-2 16 4 1 8-6 6-15M58 34c-6 4-12 12-9 16" stroke="#c9bcc1" stroke-width="1.6"/>`,
+ mix:p=>BOWL(p,`<ellipse cx="48" cy="51" rx="33" ry="6" fill="#fff1c9" stroke="none"/><path d="M30 51c6-3 12 3 18 0s12 3 18 0" stroke="#f1d394" stroke-width="1.4"/>`)+WHISK(p,58,38,28),
  soak:p=>BOWL(p,`<ellipse cx="48" cy="52" rx="33" ry="6" fill="#fdf1f4" stroke="none"/><path d="M22 58c5 2 9-2 13 0s9 2 13 0 9-2 13 0 6 1 10 0" stroke="#f3c3cf" stroke-width="1.4"/>`)+`<ellipse cx="40" cy="51" rx="7" ry="3" fill="url(#${p}ca)" stroke="#e07a3c" stroke-width="1"/><ellipse cx="56" cy="52" rx="6" ry="2.6" fill="#f3e6c9" stroke="#e3c89a" stroke-width="1"/><path d="M60 16c4 6 4 10 0 10s-4-4 0-10zM46 22c2.6 4 2.6 7 0 7s-2.6-3 0-7zM70 28c2 3 2 5 0 5s-2-2 0-5z" fill="#fde6ec"/>`,
  marinate:p=>shadow(48,88,30)+`<path d="M20 18h56l-2 62c0 3-2 5-5 5H27c-3 0-5-2-5-5z" fill="#fdf3f6"/><path d="M20 18h56v8H20z" fill="#f6c0cd"/><path d="M20 22h56" stroke="#fff" stroke-width="1.4"/><path d="M24 50c8 3 16-3 24 0s16 3 24 0v28c0 3-2 5-5 5H29c-3 0-5-2-5-5z" fill="#f4c7a6" stroke="none" opacity=".75"/><path d="M30 60c-2-6 4-9 9-7 4-2 9 1 8 6 2 4-3 8-8 6-5 2-10-1-9-5z" fill="#f2a093" stroke="#d7735f"/><path d="M50 66c-1-5 4-8 8-6 4-1 8 2 7 6 1 4-4 6-8 5-4 1-8-1-7-5z" fill="#f2a093" stroke="#d7735f"/><path d="M30 34h22" stroke="#fff" stroke-width="2"/>`,
  micro:p=>shadow(48,86,40)+`<rect x="8" y="22" width="80" height="58" rx="9" fill="url(#${p}wt)"/><rect x="15" y="29" width="50" height="44" rx="5" fill="#fff"/><rect x="19" y="33" width="42" height="36" rx="3" fill="#f7e9ee"/><path d="M25 62h30" stroke="#e8c7d1" stroke-width="2"/><path d="M30 61c0-8 20-8 20 0z" fill="url(#${p}ca)" stroke="#e07a3c"/><path d="M33 47c-2-3 2-4 0-7M40 45c-2-3 2-4 0-7M47 47c-2-3 2-4 0-7" stroke="#f3b9c7" stroke-width="1.4"/><rect x="70" y="30" width="12" height="7" rx="2" fill="#fff4dc"/><circle cx="76" cy="46" r="3" fill="#f6c0cd"/><circle cx="76" cy="56" r="3" fill="#f6c0cd"/><rect x="71" y="64" width="10" height="5" rx="2.5" fill="url(#${p}hd)"/><path d="M16 80v4M80 80v4" stroke-width="2.4"/>`,
@@ -380,7 +396,7 @@ function back(){V=stack.pop()||{name:'list'};render();scrollTo(0,V.y||0)}
 const LF={q:'',c:['','','']};
 
 /* ---------- シート（ダイアログ） ---------- */
-function sheet(html,bind,focus){const m=document.createElement('div');m.className='mask';m.innerHTML=`<div class="sheet" role="dialog">${html}</div>`;document.body.appendChild(m);const close=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m)close()});bind&&bind(m.firstChild,close);if(focus){const f=m.querySelector('input');if(f)setTimeout(()=>f.focus(),50)}return close}
+function sheet(html,bind,focus,cls){const m=document.createElement('div');m.className='mask';m.innerHTML=`<div class="sheet ${cls||''}" role="dialog">${html}</div>`;document.body.appendChild(m);const close=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m)close()});bind&&bind(m.firstChild,close);if(focus){const f=m.querySelector('input');if(f)setTimeout(()=>f.focus(),50)}return close}
 function ask(msg,ok='削除する'){return new Promise(res=>sheet(`<h3>${esc(msg)}</h3><div class="row"><button class="btn sub" data-n>やめる</button><button class="btn" data-y>${esc(ok)}</button></div>`,(el,close)=>{el.querySelector('[data-n]').onclick=()=>{close();res(false)};el.querySelector('[data-y]').onclick=()=>{close();res(true)}}))}
 
 /* ---------- 一覧 ---------- */
@@ -514,9 +530,9 @@ function vEdit(){
   <div class="lbl"><span>項目</span><button data-act="settings" data-t="cat">項目を設定 ›</button></div>
   <div class="sel3">${sel(0,c,'大項目')}${sel(1,l1&&l1.ch,'中項目')}${sel(2,l2&&l2.ch,'小項目')}</div>
   <div class="erow"><label class="photo ph">${d.photo?`<img src="${esc(d.photo)}" alt=""><button class="rm" data-act="nophoto" aria-label="写真を外す">×</button>`:`<span>${bowl}<br>写真を選ぶ</span>`}<input type="file" accept="image/*" id="pf"></label>
-   <div><div class="inl"><label class="fld"><small>人数</small><input data-f="serv" inputmode="numeric" value="${esc(d.serv)}" placeholder="2"></label><span style="width:84px;text-align:center">人前</span></div>
-   <div class="inl" style="margin-bottom:0"><label class="fld"><small>所要時間</small><input data-f="time" inputmode="numeric" value="${esc(d.time)}" placeholder="30"></label><select data-f="tu" style="width:84px">${['分','時間'].map(u=>`<option ${d.tu===u?'selected':''}>${u}</option>`).join('')}</select></div></div></div>
-  <div class="kbox"><span class="small">1人前・自動計算</span><span><b id="ek">0</b> kcal</span><span class="s" id="eks"></span></div>
+   <div><div class="two"><label class="fld sv"><small>人数</small><input data-f="serv" inputmode="numeric" value="${esc(d.serv)}" placeholder="2"><i>人前</i></label>
+   <div class="tm"><label class="fld"><small>所要時間</small><input data-f="time" inputmode="numeric" value="${esc(d.time)}" placeholder="30"></label><select data-f="tu">${['分','時間'].map(u=>`<option ${d.tu===u?'selected':''}>${u}</option>`).join('')}</select></div></div>
+   <div class="kbox"><div class="t"><span>1人前・自動計算</span><span><b id="ek">0</b> kcal</span></div><span class="s" id="eks"></span></div></div></div>
   <h2>材料<small>INGREDIENTS</small><button class="lnk" data-act="settings" data-t="ing">材料を設定 ›</button></h2>
   <div id="eings"></div>
   <div id="emiss" class="warnline"></div>
@@ -545,7 +561,7 @@ function drawSug(i){
 }
 function upd(){
   const C=calc(V.d),k=document.getElementById('ek');if(k)k.textContent=Math.round(C.per.kcal);
-  const ks=document.getElementById('eks');if(ks)ks.textContent=['p','f','c','salt'].map(n=>NS[n]+' '+fmtN(C.per[n],'g')+'g').join('・');
+  const ks=document.getElementById('eks');if(ks)ks.textContent=['p','f','c','salt'].map(n=>({p:'たんぱく',f:'脂質',c:'炭水',salt:'塩分'})[n]+fmtN(C.per[n],'g')+'g').join(' ');
   C.rows.forEach((r,i)=>{const h=document.getElementById('h'+i);if(!h)return;h.className='hint';h.onclick=null;
     if(r.st==='blank')h.textContent='';
     else if(r.st==='unreg'){h.className='hint warn';h.textContent='未登録の材料です（タップして登録）';h.onclick=()=>regIng(V.d.ings[i].name)}
@@ -556,6 +572,16 @@ function upd(){
 function eSteps(){const d=V.d;d.ills=d.ills||[];while(d.ills.length<d.steps.length)d.ills.push('');document.getElementById('esteps').innerHTML=d.steps.map((s,i)=>{const il=d.ills[i];return`<div class="srow"><span class="num">${i+1}</span><textarea data-f="step" data-i="${i}" rows="2" placeholder="手順を入力">${esc(s)}</textarea><div class="mv"><button data-act="sup" data-i="${i}" aria-label="上へ">▲</button><button data-act="sdn" data-i="${i}" aria-label="下へ">▼</button></div><button class="x" data-act="sdel" data-i="${i}" aria-label="削除">×</button><button class="illb" data-act="ill" data-i="${i}">${ILLS[il]?`<span class="i">${ILLS[il]}</span>${esc(illName(il))}（変更）`:'＋ イラストを入れる'}</button></div>`}).join('')}
 function shrink(file){return new Promise((ok,ng)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.8))};img.onerror=ng;img.src=url})}
 let lastStep=null;
+function symPop(btn,i){
+  document.querySelectorAll('.pop').forEach(p=>p.remove());
+  const cur=V.d.ings[i].sym||'・',r=btn.getBoundingClientRect(),el=document.createElement('div');el.className='pop';
+  el.innerHTML=SYMS.map(s=>`<button data-s="${s}" class="${cur===s?'on':''}" aria-label="${s==='・'?'なし':s}">${s==='・'?'<span class="d"></span>':s}</button>`).join('');
+  el.style.width=r.width+'px';document.body.appendChild(el);const h=el.offsetHeight,room=innerHeight-90-r.bottom;
+  el.style.left=(r.left+scrollX)+'px';el.style.top=((room>h+6?r.bottom+4:r.top-h-4)+scrollY)+'px';
+  const off=e=>{if(!el.contains(e.target)){el.remove();document.removeEventListener('pointerdown',off,true)}};
+  setTimeout(()=>document.addEventListener('pointerdown',off,true),0);
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;V.d.ings[i].sym=b.dataset.s;el.remove();document.removeEventListener('pointerdown',off,true);eIngs()});
+}
 
 /* ---------- 材料の登録・編集 ---------- */
 function regIng(name){V.y=scrollY;go({name:'ing',g:{id:newId(),name:name||'',alias:'',unit:'g',w:{},tbsp:null,base:{amt:100,unit:'g'},n:{},src:'自分'},isNew:true})}
@@ -692,7 +718,7 @@ const ACT={
   edit:()=>{const r=S.recipes.find(x=>x.id===V.id);const d=JSON.parse(JSON.stringify(r));d.cat=d.cat||['','',''];d.ings=d.ings&&d.ings.length?d.ings:[blankRow()];d.steps=d.steps&&d.steps.length?d.steps:[''];d.ills=d.ills||[];go({name:'edit',d,sg:null})},
   img:()=>saveImage(),
   lfr:()=>{LF.c=['','',''];vList()},
-  ill:t=>{const i=+t.dataset.i,cur=V.d.ills[i]||'';sheet(`<h3>イラストを選ぶ</h3>${ILLG.map(([g,l])=>`<div class="illh">${g}</div><div class="illg">${l.map(([k,n])=>`<button data-k="${k}" class="${cur===k?'on':''}">${ILLS[k]}${n}</button>`).join('')}</div>`).join('')}<div class="row"><button class="btn sub" data-k="">イラストなし</button></div>`,(el,close)=>el.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;V.d.ills[i]=b.dataset.k;close();eSteps()}))},
+  ill:t=>{const i=+t.dataset.i,cur=V.d.ills[i]||'';sheet(`<div class="shd"><button data-x>‹ 戻る</button><h3>イラストを選ぶ</h3><button class="nn" data-k="">なしにする</button></div><div class="illsc">${ILLG.map(([g,l])=>`<div class="illh">${g}</div><div class="illg">${l.map(([k,n])=>`<button data-k="${k}" class="${cur===k?'on':''}">${ILLS[k]}${n}</button>`).join('')}</div>`).join('')}</div>`,(el,close)=>el.addEventListener('click',e=>{if(e.target.closest('[data-x]')){close();return}const b=e.target.closest('[data-k]');if(!b)return;V.d.ills[i]=b.dataset.k;close();eSteps()}),false,'half')},
   settings:t=>{V.y=scrollY;go({name:'settings',tab:t.dataset.t||'cat'})},
   tab:t=>{V.tab=t.dataset.t;render()},
   sv:t=>{V.sv=Math.max(1,V.sv+ +t.dataset.d);keepY(render)},
@@ -702,7 +728,7 @@ const ACT={
   idel:t=>{const i=+t.dataset.i;V.d.ings.splice(i,1);if(V.sg===i)V.sg=null;else if(V.sg>i)V.sg--;eIngs()},
   pick:t=>{const i=+t.dataset.i,g=findIng(t.dataset.n);const row=V.d.ings[i];row.name=t.dataset.n;if(g)row.unit=g.unit;V.sg=null;eIngs()},
   sgx:()=>{V.sg=null;document.querySelectorAll('.sug').forEach(s=>s.innerHTML='')},
-  sym:t=>{const i=+t.dataset.i;sheet(`<h3>記号を選ぶ</h3><div class="symgrid">${SYMS.map(s=>`<button data-s="${s}">${s==='・'?'なし':s}</button>`).join('')}</div>`,(el,close)=>el.querySelector('.symgrid').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;V.d.ings[i].sym=b.dataset.s;close();eIngs()})},
+  sym:t=>symPop(t,+t.dataset.i),
   sadd:()=>{V.d.steps.push('');V.d.ills.push('');eSteps()},
   sdel:t=>{V.d.steps.splice(+t.dataset.i,1);V.d.ills.splice(+t.dataset.i,1);if(!V.d.steps.length){V.d.steps.push('');V.d.ills.push('')}eSteps()},
   sup:t=>{const i=+t.dataset.i,s=V.d.steps,l=V.d.ills;if(i>0){[s[i-1],s[i]]=[s[i],s[i-1]];[l[i-1],l[i]]=[l[i],l[i-1]];eSteps()}},
