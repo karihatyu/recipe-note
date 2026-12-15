@@ -738,9 +738,21 @@ function vIng(){
   <button class="addl" data-act="wadd"><span>＋</span>単位の重さを追加（例：1個＝50g）</button>
   <div class="inl" style="margin-top:12px"><span>大さじ1 ＝</span><input id="gtbsp" inputmode="decimal" value="${esc(g.tbsp||'')}" placeholder="15" style="max-width:100px;text-align:right"><span>g（液体や調味料）</span></div>
   <div class="lbl"><span>栄養</span><span style="display:flex;gap:14px"><button data-act="gweb">ウェブで調べる ›</button><button data-act="pfill">成分表から入れる ›</button></span></div>
-  <div class="inl" style="max-width:320px"><input id="gbamt" inputmode="decimal" value="${esc(g.base.amt)}" style="text-align:right"><select id="gbunit">${['g','ml','個','本','枚'].concat(Object.keys(g.w||{})).filter((v,i,a)=>a.indexOf(v)===i).map(u=>`<option ${u===g.base.unit?'selected':''}>${esc(u)}</option>`).join('')}</select><span>あたり</span></div>
+  <div class="inl" style="max-width:320px"><input id="gbamt" inputmode="decimal" value="${esc(g.base.amt)}" style="text-align:right"><select id="gbunit">${baseUnits(g).map(u=>`<option ${u===g.base.unit?'selected':''}>${esc(u)}</option>`).join('')}</select><span>あたり</span></div>
   <div class="ngrid">${NUT.map(([k,l,u])=>nf(k,l,u,g)).join('')}</div>
   <div class="bar"><button class="btn" data-act="gsave">${V.isNew?'登録する':'保存する'}</button></div>`;
+}
+const NOBASE=['少々','適量','お好みで'];
+const baseUnits=g=>{const l=allUnits(Object.keys(g.w||{})).filter(u=>!NOBASE.includes(u));if(g.base&&g.base.unit&&!l.includes(g.base.unit))l.push(g.base.unit);return l};
+function rebase(nu){
+  if(NOBASE.includes(nu))return;readIng();const g=V.g;
+  const amt=['g','ml','cc'].includes(nu)?100:1,oldG=grams(g,g.base.amt,g.base.unit),newG=grams(g,amt,nu);
+  const sel=document.getElementById('gbunit');if(![...sel.options].some(o=>o.value===nu))sel.insertAdjacentHTML('beforeend',`<option>${esc(nu)}</option>`);
+  sel.value=nu;document.getElementById('gbamt').value=amt;
+  const has=NUT.some(([k])=>+g.n[k]);
+  if(has&&oldG&&newG&&oldG!=='skip'&&newG!=='skip'&&Math.abs(oldG-newG)>1e-9){const f=newG/oldG;document.querySelectorAll('[data-n]').forEach(i=>{const v=num(i.value);if(v!=null)i.value=Math.round(v*f*10)/10});toast(`栄養を${amt}${nu}あたりに換算しました`)}
+  else if(has&&!newG)toast(`「1${nu}」の重さを入れると、栄養を自動で換算できます`);
+  g.base={amt,unit:nu};
 }
 function readIng(){
   const g=V.g;g.name=document.getElementById('gname').value.trim();g.alias=document.getElementById('galias').value.trim();g.unit=document.getElementById('gunit').value;g.tbsp=num(document.getElementById('gtbsp').value);
@@ -945,6 +957,7 @@ app.addEventListener('change',e=>{const t=e.target,f=t.dataset.f,i=+t.dataset.i;
     else if(f==='tu')d.tu=t.value;
     else if(f==='iunit'){d.ings[i].unit=t.value;upd()}
     else if(f==='iname'){const g=findIng(t.value),row=d.ings[i];if(g&&row.unit==='g'&&g.unit!=='g'){row.unit=g.unit;const sl=document.querySelector(`[data-f=iunit][data-i="${i}"]`);if(sl){const us=allUnits(Object.keys(g.w||{}));sl.innerHTML=us.map(u=>`<option ${u===row.unit?'selected':''}>${esc(u)}</option>`).join('')}upd()}}}
+  if(V.name==='ing'&&(t.id==='gunit'||t.id==='gbunit')){rebase(t.value);return}
   if(V.name==='settings'&&f==='age'){prof().age=+t.value;saveSettings();render()}
 });
 app.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.f==='step')lastStep=e.target});
