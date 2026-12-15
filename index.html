@@ -121,10 +121,11 @@ option:disabled{color:#cfc4c7}
 .ing.done .n,.ing.done .q{text-decoration:line-through;opacity:.4}
 .servc{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);font-weight:400}
 .servc button{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);color:var(--pink);font-size:15px;line-height:1}
-.step{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.65}
+.step{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;position:relative;min-height:44px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.65}
 .num{width:24px;height:24px;border-radius:50%;background:var(--org);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
 .memo{font-size:13.5px}
-.sill{width:58px;text-align:center;font-size:9px;color:var(--mute);line-height:1.2}
+.sill{position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:54px;height:54px;pointer-events:none}
+.step.hi>div:not(.sill){padding-right:56px}
 .sill svg,.illb svg,.illg svg{display:block;width:100%;height:auto}
 </style>
 
@@ -445,7 +446,7 @@ function sheet(html,bind,focus,cls){const m=document.createElement('div');m.clas
 function ask(msg,ok='削除する'){return new Promise(res=>sheet(`<h3>${esc(msg)}</h3><div class="row"><button class="btn sub" data-n>やめる</button><button class="btn" data-y>${esc(ok)}</button></div>`,(el,close)=>{el.querySelector('[data-n]').onclick=()=>{close();res(false)};el.querySelector('[data-y]').onclick=()=>{close();res(true)}}))}
 
 /* ---------- 一覧 ---------- */
-const FOPT={time:[['15','15分以内'],['30','30分以内'],['60','60分以内'],['61','60分より長い']],kcal:[['300','300kcal以下'],['500','500kcal以下'],['700','700kcal以下'],['701','700kcalより多い']],
+const FOPT={time:[['15','15分以内'],['30','30分以内'],['60','60分以内'],['61','60分超え']],kcal:[['300','300kcal以下'],['500','500kcal以下'],['700','700kcal以下'],['701','700kcal超え']],
   nut:[['p','たんぱく質多め'],['f','脂質ひかえめ'],['salt','塩分ひかえめ'],['fib','食物繊維多め']],sort:[['new','新しい順'],['old','古い順'],['name','名前順'],['kcal','カロリー低い順'],['time','時間短い順']]};
 const NUTF={p:r=>r.p>=20,f:r=>r.f<=10,salt:r=>r.salt<=2,fib:r=>r.fib>=5};
 function fAvail(){
@@ -525,7 +526,7 @@ function vDetail(){
   <p class="nnote">栄養は1人前${T?`・%は${esc(S.settings.profile.nick||'あなた')}さんの1日の目安に対して`:''}${C.miss?`<span style="color:var(--pink)">・計算に入っていない材料が${C.miss}つあります</span>`:''}</p>
   <h2>材料<small>INGREDIENTS</small><span class="servc"><button data-act="sv" data-d="-1" aria-label="減らす">−</button>${V.sv}人前<button data-act="sv" data-d="1" aria-label="増やす">＋</button></span></h2>
   ${list.length?`<div class="ings">${cols.map((c,ci)=>`<div>${c.map((x,j)=>ingB(x,ci?half+j:j)).join('')}</div>`).join('')}</div><p class="small" style="margin:4px 2px 0">材料をタップすると、用意できた印がつきます</p>`:'<p class="mute">材料がまだありません</p>'}
-  ${steps.length?`<h2>作り方<small>STEPS</small></h2>${steps.map((o,i)=>`<div class="step"><span class="num">${i+1}</span><div>${esc(o.s).replace(/\n/g,'<br>')}</div>${ILLS[o.il]?`<div class="sill">${ILLS[o.il]}${esc(illName(o.il))}</div>`:'<span></span>'}</div>`).join('')}`:''}
+  ${steps.length?`<h2>作り方<small>STEPS</small></h2>${steps.map((o,i)=>`<div class="step ${ILLS[o.il]?'hi':''}"><span class="num">${i+1}</span><div>${esc(o.s).replace(/\n/g,'<br>')}</div>${ILLS[o.il]?`<div class="sill" title="${esc(illName(o.il))}">${ILLS[o.il]}</div>`:''}</div>`).join('')}`:''}
   ${r.memo?`<h2>メモ<small>MEMO</small></h2><p class="memo">${esc(r.memo).replace(/\n/g,'<br>')}</p>`:''}`;
 }
 
@@ -557,14 +558,17 @@ async function recipeImage(r){
     if(cp.length){X+=ch.length?8:0;font(18,1);const tw=cp.reduce((a,t)=>a+x.measureText(t).width+44,0);if(X+tw>P+LW&&ch.length){y+=50;X=P}cp.forEach((t,i)=>{const w=x.measureText(t).width+24;if(X+w>P+LW)return;if(paint){x.fillStyle=col.pinks;rr(X,y+5,w,32,16);x.fill();x.fillStyle=col.pink;x.fillText(t,X+12,y+27)}X+=w;if(i<cp.length-1){if(paint){x.fillStyle=col.mute;x.fillText('›',X+5,y+27)}X+=20}})}
     if(ch.length||cp.length)y+=56;
     // 栄養（1人前）を2列×3行で
-    font(17,1);if(paint){x.fillStyle=col.org;x.fillText('栄養（1人前）'+(T?'　%は1日の目安に対して':''),P,y+14)}y+=26;
-    const cw=(LW-28)/2,rh=38;
-    NUT.forEach(([k,l,u],i)=>{const c=Math.floor(i/3),ri=i%3,cx=P+c*(cw+28),cy=y+ri*rh;if(!paint)return;
+    y+=4;const bx=P,bw=LW,bp=16,bh=26+38*3+bp*2;
+    if(paint){x.fillStyle='#fff8fa';rr(bx,y,bw,bh,18);x.fill();x.strokeStyle=col.pink;x.lineWidth=2.5;x.stroke()}
+    font(17,1);if(paint){x.fillStyle=col.pink;x.fillText('栄養（1人前）',bx+bp,y+bp+16);if(T){font(14);x.fillStyle=col.mute;x.textAlign='right';x.fillText('%は1日の目安に対して',bx+bw-bp,y+bp+16);x.textAlign='left'}}
+    y+=bp+26;
+    const cw=(LW-bp*2-28)/2,rh=38;
+    NUT.forEach(([k,l,u],i)=>{const c=Math.floor(i/3),ri=i%3,cx=bx+bp+c*(cw+28),cy=y+ri*rh;if(!paint)return;
       font(18);x.fillStyle=col.mute;x.fillText(i?l:'カロリー',cx,cy+27);
       const pc=T&&T[k]?Math.round(C.per[k]/T[k]*100)+'%':'';font(16,1);x.fillStyle=col.pink;x.textAlign='right';x.fillText(pc,cx+cw,cy+27);
       font(i?21:23,1);x.fillStyle=i?col.ink:col.org;x.fillText(fmtN(C.per[k],u)+u,cx+cw-52,cy+27);x.textAlign='left';
       if(ri<2)dash(cx,cy+rh,cx+cw,cy+rh)});
-    y+=rh*3;
+    y+=rh*3+bp;
     y=Math.max(y,P+PH)+34;
     // 材料（3列または2列）
     y=head(y,'材料','INGREDIENTS',r.serv?r.serv+'人前':'',paint);
@@ -578,10 +582,10 @@ async function recipeImage(r){
       y+=bh+30}
     // 作り方（イラストつき）
     if(steps.length){y=head(y,'作り方','STEPS','',paint);
-      steps.forEach((o,i)=>{const ii=ills[o.il],tw=W-2*P-62-(ii?110:0);font(23);const ls=wrap(o.s,tw),h=Math.max(ii?96:44,ls.length*36+8)+18;
+      steps.forEach((o,i)=>{const ii=ills[o.il],tw=W-2*P-62-(ii?96:0);font(23);const ls=wrap(o.s,tw),h=Math.max(44,ls.length*36+8)+18;
         if(paint){x.fillStyle=col.org;x.beginPath();x.arc(P+20,y+24,20,0,7);x.fill();font(20,1);x.fillStyle='#fff';x.textAlign='center';x.fillText(i+1,P+20,y+31);x.textAlign='left';font(23);x.fillStyle=col.ink;ls.forEach((l,j)=>x.fillText(l,P+62,y+32+j*36));
-          if(ii){x.drawImage(ii,W-P-96,y,84,84);font(14);x.fillStyle=col.mute;x.textAlign='center';x.fillText(illName(o.il),W-P-54,y+98);x.textAlign='left'}
-          if(i<steps.length-1){x.strokeStyle=col.line;x.lineWidth=1.5;x.beginPath();x.moveTo(P,y+h-6);x.lineTo(W-P,y+h-6);x.stroke()}}
+          if(i<steps.length-1){x.strokeStyle=col.line;x.lineWidth=1.5;x.beginPath();x.moveTo(P,y+h-6);x.lineTo(W-P,y+h-6);x.stroke()}
+          if(ii){const s2=84,iy=y+(h-6)/2-s2/2;x.drawImage(ii,W-P-s2+4,iy,s2,s2)}}
         y+=h});y+=16}
     if(r.memo){y=head(y,'メモ','MEMO','',paint);font(22);const ls=wrap(r.memo,W-2*P);if(paint){x.fillStyle=col.ink;ls.forEach((l,j)=>x.fillText(l,P,y+24+j*34))}y+=ls.length*34+24}
     if(paint){x.strokeStyle=col.pinks;x.lineWidth=3;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();font(19,1);x.fillStyle=col.pink;x.textAlign='center';x.fillText('レシピノート',W/2,y+40);x.textAlign='left'}
