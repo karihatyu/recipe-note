@@ -115,13 +115,14 @@ h2 .rt{color:var(--mute);font-weight:400}
 .photo .rm{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;font-size:16px}
 .inl{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .inl>span{white-space:nowrap;font-size:13px;color:var(--mute)}
-.two{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px}
 .tm{display:flex;gap:4px}
 .fld{position:relative;flex:1;display:block}
 .fld small,.fld i{position:absolute;top:50%;transform:translateY(-50%);font-size:10.5px;color:var(--mute);pointer-events:none;font-style:normal;white-space:nowrap}
 .fld small{left:8px}.fld i{right:8px}
 .fld input{text-align:right;height:40px;font-size:15px;padding:0 8px 0 52px;border-radius:12px}
 .fld.sv input{padding:0 32px 0 34px}
+.fld.tmf input{padding:0 22px 0 60px}
 .tm select{width:52px;flex:none;height:40px;padding:0 16px 0 7px;font-size:14px;border-radius:12px;background-position:right 5px center}
 .kbox{background:var(--orgs);border-radius:12px;padding:4px 10px;margin-top:6px;line-height:1.35}
 .kbox .t{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;color:var(--mute)}
@@ -344,6 +345,7 @@ async function boot(){
       if(!used&&S.settings.cats.map(c=>c.id).join()==='c1,c2,c3,c4,c5')S.settings.cats=defCats();
       if(!S.recipes.some(r=>r.name==='パエリア'))S.recipes.push(sample());
       S.ver=2}
+    S.recipes.forEach(r=>{if(r.tu==='時間'){const t=num(r.time);if(t!=null)r.time=String(Math.round(t*60));r.tu='分'}});
     if(S.ver<3){const sp=S.recipes.find(r=>r.id==='sample-paella');if(sp){if(!sp.photo)sp.photo='paella.jpg';if(!sp.ills)sp.ills=sample().ills}S.ver=3}
   }
   flush();
@@ -671,7 +673,7 @@ function vEdit(){
   <div class="sel3">${sel(0,c,'大項目')}${sel(1,l1&&l1.ch,'中項目')}${sel(2,l2&&l2.ch,'小項目')}</div>
   <div class="erow"><label class="photo ph">${d.photo?`<img src="${esc(d.photo)}" alt=""><button class="rm" data-act="nophoto" aria-label="写真を外す">×</button>`:`<span>${bowl}<br>写真を選ぶ</span>`}<input type="file" accept="image/*" id="pf"></label>
    <div><div class="two"><label class="fld sv"><small>人数</small><input data-f="serv" inputmode="numeric" value="${esc(d.serv)}" placeholder="2"><i>人前</i></label>
-   <div class="tm"><label class="fld"><small>所要時間</small><input data-f="time" inputmode="numeric" value="${esc(d.time)}" placeholder="30"></label><select data-f="tu">${['分','時間'].map(u=>`<option ${d.tu===u?'selected':''}>${u}</option>`).join('')}</select></div></div>
+   <label class="fld tmf"><small>所要時間</small><input data-f="time" inputmode="numeric" value="${esc(d.time)}" placeholder="30"><i>分</i></label></div>
    <div class="kbox"><div class="t"><span>1人前・自動計算</span><span><b id="ek">0</b> kcal</span></div><span class="s" id="eks"></span></div></div></div>
   <h2>材料<small>INGREDIENTS</small><button class="lnk" data-act="settings" data-t="ing">材料を設定 ›</button></h2>
   <div id="eings"></div>
@@ -914,7 +916,7 @@ const ACT={
   sup:t=>{const i=+t.dataset.i,s=V.d.steps,l=V.d.ills;if(i>0){[s[i-1],s[i]]=[s[i],s[i-1]];[l[i-1],l[i]]=[l[i],l[i-1]];eSteps()}},
   sdn:t=>{const i=+t.dataset.i,s=V.d.steps,l=V.d.ills;if(i<s.length-1){[s[i+1],s[i]]=[s[i],s[i+1]];[l[i+1],l[i]]=[l[i],l[i+1]];eSteps()}},
   ins:t=>{const el=lastStep&&document.body.contains(lastStep)?lastStep:document.querySelector('[data-f=step]');if(!el)return;const a=el.selectionStart??el.value.length,b=el.selectionEnd??a;el.value=el.value.slice(0,a)+t.dataset.s+el.value.slice(b);V.d.steps[+el.dataset.i]=el.value;el.focus();el.setSelectionRange(a+1,a+1)},
-  rsave:()=>{const d=V.d;d.name=d.name.trim();if(!d.name){toast('料理名を入れてください');return}d.ings=d.ings.filter(x=>String(x.name).trim());const keep=d.steps.map((s,i)=>[s,(d.ills||[])[i]||'']).filter(([s])=>s.trim());d.steps=keep.map(k=>k[0]);d.ills=keep.map(k=>k[1]);d.updated=Date.now();saveRecipe(d);toast('保存しました');
+  rsave:()=>{const d=V.d;d.name=d.name.trim();if(!d.name){toast('料理名を入れてください');return}d.ings=d.ings.filter(x=>String(x.name).trim());const keep=d.steps.map((s,i)=>[s,(d.ills||[])[i]||'']).filter(([s])=>s.trim());d.steps=keep.map(k=>k[0]);d.ills=keep.map(k=>k[1]);d.tu='分';d.updated=Date.now();saveRecipe(d);toast('保存しました');
     if(V.isNew){V={name:'detail',id:d.id};render();scrollTo(0,0)}else{back();V.sv=null;render()}},
   rdel:async()=>{if(!(await ask(`「${V.d.name||'このレシピ'}」を削除しますか？`)))return;const id=V.d.id;S.recipes=S.recipes.filter(r=>r.id!==id);persist();stack.length=0;V={name:'list'};render();toast('削除しました')},
   gopen:t=>openIng(S.ings.find(g=>g.id===t.dataset.id)),
