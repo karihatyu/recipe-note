@@ -737,7 +737,7 @@ function vIng(){
   <div id="wrows">${wl.map(([u,w])=>wrow(u,w)).join('')}</div>
   <button class="addl" data-act="wadd"><span>＋</span>単位の重さを追加（例：1個＝50g）</button>
   <div class="inl" style="margin-top:12px"><span>大さじ1 ＝</span><input id="gtbsp" inputmode="decimal" value="${esc(g.tbsp||'')}" placeholder="15" style="max-width:100px;text-align:right"><span>g（液体や調味料）</span></div>
-  <div class="lbl"><span>栄養</span><span style="display:flex;gap:14px"><button data-act="gweb">ウェブで検索 ›</button><button data-act="pfill">成分表から入れる ›</button></span></div>
+  <div class="lbl"><span>栄養</span><span style="display:flex;gap:14px"><button data-act="gweb">ウェブで調べる ›</button><button data-act="pfill">成分表から入れる ›</button></span></div>
   <div class="inl" style="max-width:320px"><input id="gbamt" inputmode="decimal" value="${esc(g.base.amt)}" style="text-align:right"><select id="gbunit">${['g','ml','個','本','枚'].concat(Object.keys(g.w||{})).filter((v,i,a)=>a.indexOf(v)===i).map(u=>`<option ${u===g.base.unit?'selected':''}>${esc(u)}</option>`).join('')}</select><span>あたり</span></div>
   <div class="ngrid">${NUT.map(([k,l,u])=>nf(k,l,u,g)).join('')}</div>
   <div class="bar"><button class="btn" data-act="gsave">${V.isNew?'登録する':'保存する'}</button></div>`;
@@ -748,29 +748,59 @@ function readIng(){
   g.base={amt:num(document.getElementById('gbamt').value)||100,unit:document.getElementById('gbunit').value};
   document.querySelectorAll('[data-n]').forEach(i=>{const v=num(i.value);g.n[i.dataset.n]=v==null?0:v});
 }
-async function offSearch(q){const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
-  try{const u='https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=20&fields=product_name,product_name_ja,brands,nutriments';
-    const r=await fetch(u,{signal:c.signal});if(!r.ok)return null;const j=await r.json();
-    return(j.products||[]).map(p=>{const n=p.nutriments||{};let k=n['energy-kcal_100g'];if(k==null&&n.energy_100g!=null)k=n.energy_100g/4.184;if(k==null||isNaN(+k))return null;const nm=String(p.product_name_ja||p.product_name||'').trim();if(!nm)return null;
-      return{name:nm,brand:String(p.brands||'').split(',')[0].trim(),src:'net',n:{kcal:+k||0,p:+n.proteins_100g||0,f:+n.fat_100g||0,c:+n.carbohydrates_100g||0,fib:+n.fiber_100g||0,salt:+n.salt_100g||(+n.sodium_100g||0)*2.54}}}).filter(Boolean).slice(0,12)}
-  catch(e){return null}finally{clearTimeout(t)}}
+function parseNut(t){
+  t=String(t||'').replace(/[０-９．，：（）]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/,(?=\d{3})/g,'').replace(/ /g,' ');
+  const grab=re=>{const m=t.match(re);return m?parseFloat(m[m.length-1]):null};
+  const L='[^\\d\\n]{0,10}\\n?[^\\d\\n]{0,4}';const o={};
+  let k=grab(new RegExp('(?:エネルギー|カロリー|熱量)'+L+'([\\d.]+)\\s*(?:kcal|キロカロリー)','i'));if(k==null)k=grab(/([\d.]+)\s*kcal/i);if(k!=null)o.kcal=k;
+  const g=(lab)=>grab(new RegExp('(?:'+lab+')(?:\\s*[\\(（]g[\\)）])?'+L+'([\\d.]+)'));
+  let v;if((v=g('たんぱく質|タンパク質|蛋白質|たんぱく'))!=null)o.p=v;if((v=g('脂質|脂肪'))!=null)o.f=v;
+  if((v=g('炭水化物'))!=null)o.c=v;else if((v=g('糖質'))!=null)o.c=v;
+  if((v=g('食物繊維(?:総量)?'))!=null)o.fib=v;
+  if((v=g('食塩相当量|食塩|塩分'))!=null)o.salt=v;else{const m=t.match(new RegExp('ナトリウム'+L+'([\\d.]+)\\s*(mg|g)'));if(m)o.salt=Math.round(parseFloat(m[1])*(m[2]==='mg'?1:1000)*2.54/100)/10}
+  const b=t.match(/([\d.]+)\s*(g|ml|mL)\s*(?:あたり|当たり|中|につき)/)||t.match(/(?:あたり|当たり)[^\d\n]{0,4}([\d.]+)\s*(g|ml)/);if(b)o.base={amt:parseFloat(b[1]),unit:b[2].toLowerCase()};
+  return o;
+}
+function pasteSheet(){
+  sheet(`<div class="shd"><button data-x>‹ 戻る</button><h3>コピーした栄養を読み取る</h3><span style="width:40px"></span></div>
+  <p class="small" style="margin-top:8px">調べたページで、栄養が書いてある部分を長押ししてコピーしてから、下のボタンを押してください。</p>
+  <button class="btn" data-p style="width:100%;min-height:46px;font-size:15px">貼り付けて読み取る</button>
+  <textarea id="pt" rows="3" placeholder="ここに直接貼り付けてもOK" style="margin-top:8px;font-size:14px"></textarea>
+  <div id="pr" class="small" style="margin-top:8px"></div>
+  <div class="row"><button class="btn" data-ok disabled style="opacity:.5">この値を入れる</button></div>`,(el,close)=>{
+    let found=null;
+    const show=()=>{found=parseNut(el.querySelector('#pt').value);const keys=NUT.map(n=>n[0]).filter(k=>found[k]!=null);const ok=el.querySelector('[data-ok]');
+      if(!keys.length){el.querySelector('#pr').textContent=el.querySelector('#pt').value.trim()?'栄養の数字が見つかりませんでした。カロリーやたんぱく質の部分をコピーしてください。':'';ok.disabled=true;ok.style.opacity=.5;return}
+      el.querySelector('#pr').innerHTML=`<b style="color:var(--org)">読み取った値${found.base?`（${esc(found.base.amt)}${esc(found.base.unit)}あたり）`:''}</b><br>`+NUT.map(([k,l,u])=>`${l}：${found[k]!=null?esc(found[k])+u:'<span style="color:#d2c5c8">なし</span>'}`).join('<br>');ok.disabled=false;ok.style.opacity=1};
+    el.querySelector('#pt').addEventListener('input',show);
+    el.querySelector('[data-x]').onclick=close;
+    el.querySelector('[data-p]').onclick=async()=>{try{const t=await navigator.clipboard.readText();el.querySelector('#pt').value=t;show()}catch(e){toast('下の欄に長押しで貼り付けてください');el.querySelector('#pt').focus()}};
+    el.querySelector('[data-ok]').onclick=()=>{if(!found)return;NUT.forEach(([k])=>{if(found[k]!=null){const i=document.querySelector(`[data-n="${k}"]`);if(i)i.value=found[k]}});
+      if(found.base){const a=document.getElementById('gbamt'),u=document.getElementById('gbunit');if(a)a.value=found.base.amt;if(u&&[...u.options].some(o=>o.value===found.base.unit))u.value=found.base.unit}
+      close();toast('栄養を入れました。必要なら直してください')};
+  });
+}
+let webPending=false;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&webPending&&V.name==='ing'){webPending=false;setTimeout(pasteSheet,350)}});
+function openGoogle(name){webPending=true;const a=document.createElement('a');a.href='https://www.google.com/search?q='+encodeURIComponent(name+' 100g カロリー たんぱく質 脂質 炭水化物 食塩相当量');a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
 function webSearch(){
   readIng();const g=V.g;if(!g.name){toast('先に材料名を入れてください');return}
-  const amt=g.base.amt||100,unit=g.base.unit||'g',bg=grams(g,amt,unit)||(unit==='g'||unit==='ml'?amt:null);
-  if(!bg){toast(`「1${unit}」の重さを先に入れてください`);return}
+  const amt=g.base.amt||100,unit=g.base.unit||'g',bg=grams(g,amt,unit)||(unit==='g'||unit==='ml'?amt:100);
   const f=bg/100,round=v=>Math.round(v*10)/10;
-  const row=(it,i)=>`<button data-w="${i}"><span class="nl">${esc(it.name)}${it.brand?`<span class="small">${esc(it.brand)}</span>`:''}<span class="badge ${it.src==='net'?'me':''}">${it.src==='net'?'ネット':'成分表'}</span></span><span class="mute">${Math.round(it.n.kcal*f)}kcal</span></button>`;
-  const local=suggest(g.name).map(x=>({name:x.name,src:'表',n:x.n,base:x}));let items=[...local];
-  sheet(`<h3>「${esc(g.name)}」の検索結果</h3><p class="small" style="margin:-6px 0 4px">${esc(amt)}${esc(unit)}あたりのカロリー。選ぶと栄養の欄に入ります（あとで手直しできます）。</p><div class="plist" id="wl">${local.map(row).join('')||''}<p class="small" id="wnet" style="padding:10px 4px">ネットの食品データを検索しています…</p></div>`,(el,close)=>{
-    el.querySelector('#wl').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const it=items[+b.dataset.w];
+  const local=suggest(g.name).map(x=>({name:x.name,n:x.n,base:x}));
+  sheet(`<div class="shd"><button data-x>‹ 戻る</button><h3>「${esc(g.name)}」を調べる</h3><span style="width:40px"></span></div>
+  <button class="btn" data-g style="width:100%;min-height:46px;font-size:15px;margin-top:10px">ウェブで調べる（Googleが開きます）</button>
+  <p class="small" style="margin:6px 2px 0">開いたページで栄養の部分をコピーしてアプリに戻ると、読み取り画面が開きます。</p>
+  ${local.length?`<div class="illh" style="margin-top:12px">成分表の候補（${esc(amt)}${esc(unit)}あたり）</div><div class="plist" id="wl" style="max-height:30vh">${local.map((it,i)=>`<button data-w="${i}"><span class="nl">${esc(it.name)}<span class="badge">成分表</span></span><span class="mute">${Math.round(it.n.kcal*f)}kcal</span></button>`).join('')}</div>`:''}
+  <button class="addl" data-pp style="margin-top:6px"><span>＋</span>コピー済みの内容を貼り付ける</button>`,(el,close)=>{
+    el.querySelector('[data-x]').onclick=close;
+    el.querySelector('[data-g]').onclick=()=>{close();openGoogle(g.name)};
+    el.querySelector('[data-pp]').onclick=()=>{close();pasteSheet()};
+    const wl=el.querySelector('#wl');if(wl)wl.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const it=local[+b.dataset.w];
       NUT.forEach(([k])=>{const inp=document.querySelector(`[data-n="${k}"]`);if(inp)inp.value=round((+it.n[k]||0)*f)});
-      if(it.base){const gi=document.getElementById('gtbsp');if(gi&&!gi.value&&it.base.tbsp)gi.value=it.base.tbsp}
+      const gi=document.getElementById('gtbsp');if(gi&&!gi.value&&it.base.tbsp)gi.value=it.base.tbsp;
       close();toast('栄養を入れました。必要なら直してください')});
-    offSearch(g.name).then(net=>{const w=el.querySelector('#wnet');if(!w)return;
-      if(net===null){w.textContent='ネットの食品データに接続できませんでした（電波を確認してください）';return}
-      if(!net.length){w.textContent=local.length?'ネットの食品データには見つかりませんでした':'見つかりませんでした。別の呼び方で試すか、手入力してください';return}
-      const start=items.length;items=items.concat(net);w.outerHTML=net.map((it,j)=>row(it,start+j)).join('')})
-  });
+  },false,'half');
 }
 function presetPicker(onPick){
   sheet(`<h3>成分表から選ぶ（${FOODS.length}品）</h3><input id="pq" type="search" placeholder="ひらがなでもさがせます"><div class="plist" id="pl"></div><p class="small">日本食品標準成分表（八訂）をもとにした100gあたりの目安値です。</p>`,(el,close)=>{
