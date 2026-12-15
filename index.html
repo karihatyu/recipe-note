@@ -319,7 +319,7 @@ const lens='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="
 const defCats=()=>[{id:'g1',name:'ごはん・麺',ch:[{id:'g11',name:'炊き込み・ピラフ',ch:[{id:'g111',name:'スペイン料理',ch:[]}]}]}];
 const defSettings=()=>({cats:defCats(),units:[],profile:null});
 const R=(name,qty,unit,sym)=>({sym:sym||'・',name,qty,unit});
-const sample=()=>({id:'sample-paella',name:'パエリア',cat:['g1','g11','g111'],photo:'paella.jpg',ills:['mince','','bake1','fry2','stew1','plate'],serv:'4',time:'50',tu:'分',created:Date.now(),memo:'',
+const sample=()=>({id:'sample-paella',name:'パエリア',cat:['g1','g11','g111'],photo:'sample-paella.jpg',ills:['mince','','bake1','fry2','stew1','plate'],serv:'4',time:'50',tu:'分',created:Date.now(),memo:'',
   ings:[R('米','2','合'),R('あさり(殻付き)','200','g'),R('えび','8','尾'),R('いか','1','杯'),R('玉ねぎ','1/2','個'),R('パプリカ','1','個'),R('にんにく','1','片'),R('オリーブオイル','2','大さじ'),R('白ワイン','50','ml','○'),R('水','360','ml','○'),R('コンソメ(固形)','1','個','○'),R('サフラン','1','つまみ','○'),R('塩','1/2','小さじ'),R('レモン','1/2','個'),R('パセリ','','適量')],
   steps:['サフランを白ワインにひたしておく。玉ねぎ・にんにくはみじん切り、パプリカは細切り、いかは輪切りにする','あさりは砂抜きし、えびは背わたを取る','フライパンにオリーブオイルとにんにくを入れて弱火にかけ、えびといかを焼いて一度取り出す','玉ねぎを炒め、米を洗わずに加えて透き通るまで炒める','○と塩を加えてひと混ぜし、あさり・えび・いか・パプリカを並べる。ふたをして弱火で15分炊く','火を止めて10分蒸らし、レモンとパセリを添えたらできあがり']});
 let S={ver:3,recipes:[sample()],ings:[],settings:defSettings()};
@@ -345,8 +345,9 @@ async function boot(){
       if(!used&&S.settings.cats.map(c=>c.id).join()==='c1,c2,c3,c4,c5')S.settings.cats=defCats();
       if(!S.recipes.some(r=>r.name==='パエリア'))S.recipes.push(sample());
       S.ver=2}
+    S.recipes.forEach(r=>{if(r.photo==='paella.jpg')r.photo='sample-paella.jpg'});
     S.recipes.forEach(r=>{if(r.tu==='時間'){const t=num(r.time);if(t!=null)r.time=String(Math.round(t*60));r.tu='分'}});
-    if(S.ver<3){const sp=S.recipes.find(r=>r.id==='sample-paella');if(sp){if(!sp.photo)sp.photo='paella.jpg';if(!sp.ills)sp.ills=sample().ills}S.ver=3}
+    if(S.ver<3){const sp=S.recipes.find(r=>r.id==='sample-paella');if(sp){if(!sp.photo)sp.photo='sample-paella.jpg';if(!sp.ills)sp.ills=sample().ills}S.ver=3}
   }
   flush();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
