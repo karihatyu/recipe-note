@@ -242,7 +242,7 @@ const SVG=(k,b)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fi
 const shadow=(cx,cy,rx)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="3.6" fill="#f6e7eb" stroke="none"/>`;
 /* まな板と包丁 */
 const BOARD=p=>shadow(48,88,40)+`<rect x="7" y="70" width="82" height="13" rx="6" fill="#e9bf93"/><rect x="7" y="62" width="82" height="17" rx="7" fill="url(#${p}wd)"/><path d="M16 69c10-2.5 20-2.5 30 0s20 2.5 30 0M22 74c8-1.6 16-1.6 24 0" stroke="#ebc49c" stroke-width="1.2"/><circle cx="81" cy="70.5" r="2.4" fill="#fff"/>`;
-const KNIFE=p=>`<g transform="rotate(-9 48 26)"><path d="M58 17H26c-8 0-14 4-17 11 14 3.4 32 4.2 49 3.6z" fill="url(#${p}bl)"/><path d="M12 27.4c14 2.6 30 3.4 45 2.9" stroke="#fff" stroke-width="1.4"/><path d="M27 21.5h22" stroke="#fff" stroke-width="2" opacity=".9"/><rect x="57.5" y="16" width="5" height="17" rx="2" fill="#e5dde1"/><path d="M62.5 18.5h22a6 6 0 0 1 6 6v1a6 6 0 0 1-6 6h-22z" fill="url(#${p}hd)"/><path d="M65 21h18" stroke="#f6d6bf" stroke-width="1.6"/><circle cx="69" cy="25" r="1.6" fill="#fff6ef"/><circle cx="76" cy="25" r="1.6" fill="#fff6ef"/><circle cx="83" cy="25" r="1.6" fill="#fff6ef"/></g>`;
+const KNIFE=p=>`<g transform="rotate(-7 48 22)"><path d="M64 12.5H20C12 12.5 6.5 14 3 17.2c9 7.4 28 11.3 61 11.6z" fill="url(#${p}bl)"/><path d="M6.5 18.6c10 5.6 28 8.4 57.5 8.7" stroke="#cfc3c8" stroke-width="1.1"/><path d="M5 17.8c10 6.6 29 9.8 59 10.1" stroke="#fff" stroke-width="1.2"/><path d="M22 15.4h36" stroke="#fff" stroke-width="2.2" opacity=".9"/><path d="M64 11.4h4.6a1.6 1.6 0 0 1 1.6 1.6v16a1.6 1.6 0 0 1-1.6 1.6H64z" fill="#ddd3d8"/><path d="M70.2 13.6h19.6c3.2 0 5.2 2.6 5.2 6.2s-2 6.4-5.2 6.4H70.2z" fill="url(#${p}hd)"/><path d="M72.5 16.2h16.5" stroke="#f8dcc6" stroke-width="1.4"/><circle cx="75.5" cy="20" r="1.5" fill="#fff6ef"/><circle cx="82" cy="20" r="1.5" fill="#fff6ef"/><circle cx="88.5" cy="20" r="1.5" fill="#fff6ef"/></g>`;
 /* 人参（丸ごと・切れ端） */
 const LEAVES=(x,y)=>`<path d="M${x} ${y}c5-7 11-10 16-9-4 4-9 7-16 10z" fill="#cfe5b9"/><path d="M${x} ${y+1.5}c7-2 13-1 17 3-5 .8-11 0-17-2z" fill="#b9d79f"/><path d="M${x-1} ${y}c3-7 4-12 7-15 .5 6-1.8 11-6 15.6z" fill="#c4dfaa"/>`;
 const CARROT=p=>`<path d="M13 66c16-4.6 34-7 51-7.4 4.4-.1 6.3 3 6.3 5.6 0 2.8-2 5.6-6.3 5.6-17-.2-35-1.6-51-3.8z" fill="url(#${p}ca)"/><path d="M28 62.6c1 1.6 1 3.4 0 5M40 61.2c1.2 2 1.2 4.2 0 6.2M52 60.4c1.2 2.2 1.2 4.8 0 7" stroke="#e07a3c" stroke-width="1.1"/><path d="M22 64.4c14-2.8 28-4 40-4.3" stroke="#ffe0c6" stroke-width="1.6"/>`+LEAVES(70,62);
@@ -384,7 +384,7 @@ function calc(r){
 }
 function targets(p){
   if(!p||!p.sex)return null;const a=p.age??0,x=p.act??0,M=p.sex==='M',kcal=EN[p.sex][a][x];
-  return{kcal,p:M?(a>=3?60:65):50,f:kcal*.25/9,c:kcal*.575/4,salt:M?7.5:6.5,fib:M?[20,22,22,21,20][a]:[18,18,18,18,17][a]};
+  const kc=p.diet?Math.round(kcal*.85/10)*10:kcal;return{kcal:kc,p:M?(a>=3?60:65):50,f:kc*.25/9,c:kc*.575/4,salt:M?7.5:6.5,fib:M?[20,22,22,21,20][a]:[18,18,18,18,17][a]};
 }
 const catPath=ids=>{const out=[];let lv=S.settings.cats;for(const id of ids||[]){if(!id)break;const c=(lv||[]).find(x=>x.id===id);if(!c)break;out.push(c.name);lv=c.ch}return out};
 const allUnits=extra=>[...new Set([...BASEU,...S.settings.units.map(u=>u.name),...(extra||[])])];
@@ -668,7 +668,8 @@ function vSettings(){
     <div class="lbl"><span>性別</span></div><div class="opt two">${[['F','女性'],['M','男性']].map(([v,l])=>`<button class="${p.sex===v?'on':''}" data-act="prof" data-k="sex" data-v="${v}">${l}</button>`).join('')}</div>
     <div class="lbl"><span>年代</span></div><select data-f="age">${AGES.map((a,i)=>`<option value="${i}" ${p.age===i?'selected':''}>${a}</option>`).join('')}</select>
     <div class="lbl"><span>1日の運動量</span></div><div class="opt three">${[['低い','座っていることが多い'],['ふつう','通勤・家事・軽い運動'],['高い','立ち仕事や運動が多い']].map(([l,s],i)=>`<button class="${p.act===i?'on':''}" data-act="prof" data-k="act" data-v="${i}">${l}<small>${s}</small></button>`).join('')}</div>
-    ${T?`<div class="sum"><b>${esc(p.nick||'あなた')}さんの1日の目安</b>${T.kcal.toLocaleString()}kcal・たんぱく質${T.p}g・脂質${Math.round(T.f)}g・炭水化物${Math.round(T.c)}g・食塩${T.salt}g未満・食物繊維${T.fib}g以上</div>`:''}
+    <div class="lbl"><span>ダイエット</span></div><div class="opt two">${[[0,'していない',''],[1,'ダイエット中','目安カロリーを約15%減らします']].map(([v,l,s])=>`<button class="${(p.diet?1:0)===v?'on':''}" data-act="prof" data-k="diet" data-v="${v}">${l}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>
+    ${T?`<div class="sum"><b>${esc(p.nick||'あなた')}さんの1日の目安${p.diet?'（ダイエット中）':''}</b>${T.kcal.toLocaleString()}kcal・たんぱく質${T.p}g・脂質${Math.round(T.f)}g・炭水化物${Math.round(T.c)}g・食塩${T.salt}g未満・食物繊維${T.fib}g以上</div>`:''}
     <h2>データ<small>BACKUP</small></h2><p class="small">レシピはこの端末のブラウザの中だけに保存されます（アカウント・通信なし）。ホーム画面のアプリを削除したり、Safariの履歴とWebサイトデータを消すと消えるので、ときどきバックアップしてください。機種変更のときもバックアップファイルで移せます。</p>
     <div class="opt two"><button data-act="bfile">バックアップを保存</button><button data-act="bopen">ファイルから戻す</button></div>
     <input type="file" id="bf" accept=".json,application/json,text/plain" style="display:none">`;
@@ -751,7 +752,7 @@ const ACT={
   cedit:t=>catEdit(t.dataset.p),
   cadd:t=>catAdd(t.dataset.p),
   uedit:t=>unitEdit(+t.dataset.i),
-  prof:t=>{const p=prof();p[t.dataset.k]=t.dataset.k==='act'?+t.dataset.v:t.dataset.v;saveSettings();keepY(render)},
+  prof:t=>{const p=prof();p[t.dataset.k]=t.dataset.k==='act'||t.dataset.k==='diet'?+t.dataset.v:t.dataset.v;saveSettings();keepY(render)},
   bfile:()=>{const blob=new Blob([JSON.stringify({app:'recipenote',v:2,...S})],{type:'application/json'});const d=new Date(),n=`recipenote-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
     const f=new File([blob],n,{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
