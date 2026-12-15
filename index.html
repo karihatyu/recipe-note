@@ -67,6 +67,7 @@ h2 .rt{color:var(--mute);font-weight:400}
 .card .cat{font-size:10px;color:var(--org);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 .card .nm{font-size:15px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .meta{font-size:11px;color:var(--mute);line-height:1.4}
+.card{position:relative}.cdate{position:absolute;right:10px;bottom:7px;font-size:10px;color:#c2b5b9}
 .fbar{display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px}
 main.listv{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-bottom:0;overflow:hidden}
 .lhead{flex:none}
@@ -82,6 +83,8 @@ main.listv{height:100vh;height:100dvh;display:flex;flex-direction:column;padding
 .fcs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}.fcs::-webkit-scrollbar{display:none}.fc{flex:none}
 .fc{border:1.5px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;min-height:32px;background:#fff}
 .fc.on{border-color:var(--pink);background:var(--pinks);color:var(--pink);font-weight:700}
+.fc:disabled{color:#cfc4c7;background:#faf7f8;border-color:#f1eaec;text-decoration:line-through;cursor:default}
+option:disabled{color:#cfc4c7}
 .frow{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
 .fclose{font-size:12.5px;color:var(--mute);min-height:32px}
 .fchips{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;margin-top:8px;scrollbar-width:none}.fchips::-webkit-scrollbar{display:none}
@@ -441,6 +444,12 @@ function ask(msg,ok='削除する'){return new Promise(res=>sheet(`<h3>${esc(msg
 const FOPT={time:[['15','15分以内'],['30','30分以内'],['60','60分以内'],['61','60分より長い']],kcal:[['300','300kcal以下'],['500','500kcal以下'],['700','700kcal以下'],['701','700kcalより多い']],
   nut:[['p','たんぱく質多め'],['f','脂質ひかえめ'],['salt','塩分ひかえめ'],['fib','食物繊維多め']],sort:[['new','新しい順'],['old','古い順'],['name','名前順'],['kcal','カロリー低い順'],['time','時間短い順']]};
 const NUTF={p:r=>r.p>=20,f:r=>r.f<=10,salt:r=>r.salt<=2,fib:r=>r.fib>=5};
+function fAvail(){
+  const rs=S.recipes.map(r=>({r,C:calc(r)})),mins=r=>(num(r.time)||0)*(r.tu==='時間'?60:1),A={cat:[new Set(),new Set(),new Set()]};
+  rs.forEach(({r})=>(r.cat||[]).forEach((id,i)=>{if(id&&i<3)A.cat[i].add(id)}));
+  A.time=v=>rs.some(({r})=>{const m=mins(r);return m&&(v==='61'?m>60:m<=+v)});
+  A.kcal=v=>rs.some(({C})=>{const k=C.per.kcal;return k&&(v==='701'?k>700:k<=+v)});
+  A.nut=v=>rs.some(({C})=>NUTF[v](C.per));A.photo=()=>rs.some(({r})=>r.photo);return A}
 function fActive(){const a=[];const cp=catPath(LF.c);if(cp.length)a.push(['c',cp.join(' › ')]);
   if(LF.time)a.push(['time',FOPT.time.find(x=>x[0]===LF.time)[1]]);if(LF.kcal)a.push(['kcal',FOPT.kcal.find(x=>x[0]===LF.kcal)[1]]);
   LF.nut.forEach(n=>a.push(['nut:'+n,FOPT.nut.find(x=>x[0]===n)[1]]));if(LF.ing.trim())a.push(['ing','材料：'+LF.ing.trim()]);if(LF.photo)a.push(['photo','写真あり']);return a}
@@ -457,8 +466,9 @@ function fpanel(){
   const n=fActive().length,b=document.getElementById('fbtn');if(!b)return;
   b.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>絞り込み${n?`<span class="fn">${n}</span>`:''}<span class="ar">${LF.open?'▲':'▼'}</span>`;b.classList.toggle('on',!!LF.open||n>0);
   const c=S.settings.cats,l1=c.find(x=>x.id===LF.c[0]),l2=l1&&l1.ch.find(x=>x.id===LF.c[1]);
-  const sel=(i,list,ph)=>`<select data-f="lf" data-i="${i}" ${list&&list.length?'':'disabled'}><option value="">${ph}</option>${(list||[]).map(x=>`<option value="${x.id}" ${LF.c[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
-  const chips=(k,multi)=>FOPT[k].map(([v,l])=>`<button class="fc ${(multi?LF[k].includes(v):LF[k]===v)?'on':''}" data-act="fset" data-k="${k}" data-v="${v}">${l}</button>`).join('');
+  const AV=LF.open?fAvail():null;
+  const sel=(i,list,ph)=>`<select data-f="lf" data-i="${i}" ${list&&list.length?'':'disabled'}><option value="">${ph}</option>${(list||[]).map(x=>{const ok=AV.cat[i].has(x.id)||LF.c[i]===x.id;return`<option value="${x.id}" ${LF.c[i]===x.id?'selected':''} ${ok?'':'disabled'}>${esc(x.name)}${ok?'':'（なし）'}</option>`}).join('')}</select>`;
+  const chips=(k,multi)=>FOPT[k].map(([v,l])=>{const on=multi?LF[k].includes(v):LF[k]===v,ok=on||AV[k](v);return`<button class="fc ${on?'on':''}" ${ok?`data-act="fset"`:'disabled'} data-k="${k}" data-v="${v}">${l}</button>`}).join('');
   const fp=document.getElementById('fpanel');
   fp.className='fpanel'+(LF.open?' open':'');
   fp.innerHTML=LF.open?`<div class="fl">項目</div><div class="sel3">${sel(0,c,'大項目')}${sel(1,l1&&l1.ch,'中項目')}${sel(2,l2&&l2.ch,'小項目')}</div>
@@ -466,7 +476,7 @@ function fpanel(){
    <div class="fl">カロリー（1人前）</div><div class="fcs">${chips('kcal')}</div>
    <div class="fl">栄養（1人前）</div><div class="fcs">${chips('nut',1)}</div>
    <div class="fl">使う材料</div><input data-f="fing" value="${esc(LF.ing)}" placeholder="例：卵 玉ねぎ（スペースで複数）" style="font-size:16px;padding:8px 12px;border-radius:12px">
-   <div class="fcs" style="margin-top:8px"><button class="fc ${LF.photo?'on':''}" data-act="fset" data-k="photo" data-v="1">写真ありのみ</button></div>
+   <div class="fcs" style="margin-top:8px"><button class="fc ${LF.photo?'on':''}" ${LF.photo||AV.photo()?'data-act="fset"':'disabled'} data-k="photo" data-v="1">写真ありのみ</button></div>
    <div class="frow"><button class="reset" data-act="lfr">すべてリセット</button><button class="fclose" data-act="ftog">閉じる ▲</button></div>`:'';
   const act=fActive(),fs=document.getElementById('fsum');
   fs.innerHTML=!LF.open&&act.length?`<div class="fchips">${act.map(([k,l])=>`<button class="fx" data-act="fclr" data-k="${esc(k)}">${esc(l)} ×</button>`).join('')}<button class="fx clr" data-act="lfr">リセット</button></div>`:'';
@@ -487,7 +497,8 @@ function cards(){
   if(ct)ct.textContent=(list.length===S.recipes.length?'全':'')+list.length+'品';
   if(!S.recipes.length){el.innerHTML=`<div class="empty"><div class="ph" style="width:88px;height:88px;margin:0 auto 12px">${bowl}</div>まだレシピがありません。<br>「＋ レシピを追加」から登録しましょう。</div>`;return}
   el.innerHTML=list.length?list.map(({r,C})=>{const k=C.per.kcal,cp=catPath(r.cat);
-    return`<button class="card" data-act="open" data-id="${esc(r.id)}"><div class="ph">${r.photo?`<img src="${esc(r.photo)}" alt="">`:bowl}</div><div><div class="cat">${esc(cp.join(' › '))}</div><div class="nm">${esc(r.name)}</div><div class="meta">${[r.time?esc(r.time)+esc(r.tu||'分'):'',r.serv?esc(r.serv)+'人前':'',k?Math.round(k)+'kcal':''].filter(Boolean).join(' ・ ')}</div></div></button>`}).join(''):'<div class="empty">条件に合うレシピがありません</div>';
+    const dt=r.created?new Date(r.created):null,ds=dt&&dt.getFullYear()>2000?`${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()}`:'';
+    return`<button class="card" data-act="open" data-id="${esc(r.id)}"><div class="ph">${r.photo?`<img src="${esc(r.photo)}" alt="">`:bowl}</div>${ds?`<span class="cdate">${ds}</span>`:''}<div><div class="cat">${esc(cp.join(' › '))}</div><div class="nm">${esc(r.name)}</div><div class="meta">${[r.time?esc(r.time)+esc(r.tu||'分'):'',r.serv?esc(r.serv)+'人前':'',k?Math.round(k)+'kcal':''].filter(Boolean).join(' ・ ')}</div></div></button>`}).join(''):'<div class="empty">条件に合うレシピがありません</div>';
 }
 function lfUpdate(){fpanel();cards();const cs=document.getElementById('cards');if(cs)cs.scrollTop=0}
 
@@ -982,7 +993,7 @@ const ACT={
   sup:t=>{const i=+t.dataset.i,s=V.d.steps,l=V.d.ills;if(i>0){[s[i-1],s[i]]=[s[i],s[i-1]];[l[i-1],l[i]]=[l[i],l[i-1]];eSteps()}},
   sdn:t=>{const i=+t.dataset.i,s=V.d.steps,l=V.d.ills;if(i<s.length-1){[s[i+1],s[i]]=[s[i],s[i+1]];[l[i+1],l[i]]=[l[i],l[i+1]];eSteps()}},
   ins:t=>{const el=lastStep&&document.body.contains(lastStep)?lastStep:document.querySelector('[data-f=step]');if(!el)return;const a=el.selectionStart??el.value.length,b=el.selectionEnd??a;el.value=el.value.slice(0,a)+t.dataset.s+el.value.slice(b);V.d.steps[+el.dataset.i]=el.value;el.focus();el.setSelectionRange(a+1,a+1)},
-  rsave:()=>{const d=V.d;d.name=d.name.trim();if(!d.name){toast('料理名を入れてください');return}d.ings=d.ings.filter(x=>String(x.name).trim());const keep=d.steps.map((s,i)=>[s,(d.ills||[])[i]||'']).filter(([s])=>s.trim());d.steps=keep.map(k=>k[0]);d.ills=keep.map(k=>k[1]);d.tu='分';d.updated=Date.now();saveRecipe(d);toast('保存しました');
+  rsave:()=>{const d=V.d;d.name=d.name.trim();if(!d.name){toast('料理名を入れてください');return}d.ings=d.ings.filter(x=>String(x.name).trim());const keep=d.steps.map((s,i)=>[s,(d.ills||[])[i]||'']).filter(([s])=>s.trim());d.steps=keep.map(k=>k[0]);d.ills=keep.map(k=>k[1]);d.tu='分';const prev=S.recipes.find(x=>x.id===d.id);if(prev&&prev.created)d.created=prev.created;if(!d.created)d.created=Date.now();d.updated=Date.now();saveRecipe(d);toast('保存しました');
     if(V.isNew){V={name:'detail',id:d.id};render();scrollTo(0,0)}else{back();V.sv=null;render()}},
   rdel:async()=>{if(!(await ask(`「${V.d.name||'このレシピ'}」を削除しますか？`)))return;const id=V.d.id;S.recipes=S.recipes.filter(r=>r.id!==id);persist();stack.length=0;V={name:'list'};render();toast('削除しました')},
   gopen:t=>openIng(S.ings.find(g=>g.id===t.dataset.id)),
