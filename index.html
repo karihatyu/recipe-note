@@ -151,7 +151,7 @@ option:disabled{color:#cfc4c7}
 .kbox .t{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;color:var(--mute)}
 .kbox b{font-size:17px;color:var(--org);font-weight:700}
 .kbox .s{display:block;font-size:10px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.irow{display:grid;grid-template-columns:34px minmax(0,1fr) 46px 72px 22px;gap:4px;align-items:center;margin-top:5px}
+.irow{display:grid;grid-template-columns:16px 32px minmax(0,1fr) 44px 70px 20px;gap:4px;align-items:center;margin-top:5px;background:#fff;position:relative}
 .irow input,.irow select{height:36px;padding:0 8px;border-radius:10px;font-size:14px}
 .irow select{padding-right:20px;background-position:right 6px center}
 .irow .iqty{text-align:center;padding:0 4px}
@@ -161,11 +161,11 @@ option:disabled{color:#cfc4c7}
 .pop{position:absolute;z-index:25;background:#fff;border:1.5px solid var(--pink);border-radius:10px;box-shadow:0 8px 20px -8px rgba(227,135,159,.6);display:flex;flex-direction:column;overflow:hidden}
 .pop button{height:34px;display:grid;place-items:center;color:var(--org);font-size:16px;border-bottom:1px solid var(--line)}
 .pop button:last-child{border-bottom:0}.pop button.on{background:var(--soft)}
-.hint{grid-column:2/-1;font-size:11px;color:var(--org);margin-top:-3px;text-align:left}
+.hint{grid-column:3/-1;font-size:11px;color:var(--org);margin-top:-3px;text-align:left}
 .hint:empty{display:none}
 .hint.warn{color:var(--pink);text-decoration:underline dotted}
 .hint.gray{color:var(--mute)}
-.sug{grid-column:2/-1;border:1.5px solid var(--pink);border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 6px 16px -8px rgba(227,135,159,.5)}
+.sug{grid-column:3/-1;border:1.5px solid var(--pink);border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 6px 16px -8px rgba(227,135,159,.5)}
 .sug:empty{display:none}
 .sug button{display:flex;justify-content:space-between;width:100%;padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;min-height:44px;align-items:center}
 .sug button span{font-size:11px;color:#c9babe;white-space:nowrap;margin-left:8px}
@@ -174,10 +174,10 @@ option:disabled{color:#cfc4c7}
 .addl span{width:30px;height:30px;border:1.5px solid var(--pink);border-radius:10px;display:grid;place-items:center;font-size:20px}
 .syms{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
 .syms button{width:34px;height:34px;border:1.5px solid var(--line);border-radius:10px;color:var(--org);font-size:16px}
-.srow{display:grid;grid-template-columns:24px minmax(0,1fr) 22px 22px;gap:5px;align-items:center;margin-top:6px}
+.srow{display:grid;grid-template-columns:16px 24px minmax(0,1fr) 20px;gap:5px;align-items:center;margin-top:6px;background:#fff;position:relative}
 .srow .num{width:24px;height:24px;font-size:12px}
 .srow textarea{resize:none;min-height:38px;field-sizing:content;font-size:14px;padding:7px 10px;border-radius:10px;line-height:1.5}
-.illb{grid-column:2/3;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--pink);min-height:26px;margin-top:-2px}
+.illb{grid-column:3/4;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--pink);min-height:26px;margin-top:-2px}
 .illb span.i{width:32px;height:32px;border:1.5px solid var(--line);border-radius:10px;padding:2px;background:#fff}
 .illg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:4px 0 10px}
 .illg button{border:1.5px solid var(--line);border-radius:10px;padding:2px 1px 3px;font-size:8.5px;line-height:1.2;color:var(--ink);background:#fff;white-space:nowrap;overflow:hidden}
@@ -192,6 +192,10 @@ option:disabled{color:#cfc4c7}
 .mv{display:flex;flex-direction:column;color:var(--pink);font-size:13px}
 .mv button{height:24px}
 .warnline{color:var(--pink);font-size:12.5px;margin-top:8px}
+.drag{display:grid;place-items:center;height:36px;color:#d4c6ca;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
+.dragging{z-index:6;box-shadow:0 10px 24px -10px rgba(184,112,126,.55);border-radius:12px;transition:none!important}
+.dragging .drag{color:var(--pink)}
+.irow,.srow{transition:transform .15s}
 </style>
 
 <style>
@@ -760,11 +764,14 @@ function vEdit(){
   <div class="lbl"><span>メモ</span></div><textarea data-f="memo" rows="3" placeholder="コツ・アレンジなど">${esc(d.memo||'')}</textarea>
   <div class="bar"><button class="btn" data-act="rsave">保存する</button></div>`;
   eIngs();eSteps();
+  const mv=(a,f,t)=>a.splice(t,0,a.splice(f,1)[0]);
+  dragSort(document.getElementById('eings'),'.irow',(f,t)=>{mv(V.d.ings,f,t);V.sg=null;eIngs()});
+  dragSort(document.getElementById('esteps'),'.srow',(f,t)=>{mv(V.d.steps,f,t);while(V.d.ills.length<V.d.steps.length)V.d.ills.push('');mv(V.d.ills,f,t);eSteps()});
   document.getElementById('pf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{d.photo=await shrink(f);const y=scrollY;vEdit();scrollTo(0,y)}catch(_){toast('写真を読み込めませんでした')}});
 }
 function eIngs(){
   const d=V.d;document.getElementById('eings').innerHTML=d.ings.map((x,i)=>{const g=findIng(x.name),us=allUnits(g?Object.keys(g.w||{}):[]);if(x.unit&&!us.includes(x.unit))us.push(x.unit);
-    return`<div class="irow"><button class="symb" data-act="sym" data-i="${i}" aria-label="記号">${x.sym&&x.sym!=='・'?esc(x.sym):'<span class="d"></span>'}</button><input data-f="iname" data-i="${i}" value="${esc(x.name)}" placeholder="材料" autocomplete="off" autocorrect="off" spellcheck="false"><input class="iqty" data-f="iqty" data-i="${i}" inputmode="decimal" value="${esc(x.qty)}" placeholder="1"><select data-f="iunit" data-i="${i}">${us.map(u=>`<option ${u===x.unit?'selected':''}>${esc(u)}</option>`).join('')}</select><button class="x" data-act="idel" data-i="${i}" aria-label="削除">×</button><div class="sug" id="sg${i}"></div><div class="hint" id="h${i}"></div></div>`}).join('');
+    return`<div class="irow"><span class="drag" aria-label="ドラッグで並べ替え"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span><button class="symb" data-act="sym" data-i="${i}" aria-label="記号">${x.sym&&x.sym!=='・'?esc(x.sym):'<span class="d"></span>'}</button><input data-f="iname" data-i="${i}" value="${esc(x.name)}" placeholder="材料" autocomplete="off" autocorrect="off" spellcheck="false"><input class="iqty" data-f="iqty" data-i="${i}" inputmode="decimal" value="${esc(x.qty)}" placeholder="1"><select data-f="iunit" data-i="${i}">${us.map(u=>`<option ${u===x.unit?'selected':''}>${esc(u)}</option>`).join('')}</select><button class="x" data-act="idel" data-i="${i}" aria-label="削除">×</button><div class="sug" id="sg${i}"></div><div class="hint" id="h${i}"></div></div>`}).join('');
   if(V.sg!=null)drawSug(V.sg);
   upd();
 }
@@ -785,9 +792,28 @@ function upd(){
     else{h.className='hint warn';h.textContent=`「${V.d.ings[i].unit}」の重さが未設定（タップして設定）`;h.onclick=()=>openIng(r.g)}});
   const m=document.getElementById('emiss');if(m)m.textContent=C.miss?`計算に入っていない材料が${C.miss}つあります`:'';
 }
-function eSteps(){const d=V.d;d.ills=d.ills||[];while(d.ills.length<d.steps.length)d.ills.push('');document.getElementById('esteps').innerHTML=d.steps.map((s,i)=>{const il=d.ills[i];return`<div class="srow"><span class="num">${i+1}</span><textarea data-f="step" data-i="${i}" rows="2" placeholder="手順を入力">${esc(s)}</textarea><div class="mv"><button data-act="sup" data-i="${i}" aria-label="上へ">▲</button><button data-act="sdn" data-i="${i}" aria-label="下へ">▼</button></div><button class="x" data-act="sdel" data-i="${i}" aria-label="削除">×</button><button class="illb" data-act="ill" data-i="${i}">${ILLS[il]?`<span class="i">${ILLS[il]}</span>${esc(illName(il))}（変更）`:'＋ イラストを入れる'}</button></div>`}).join('')}
+function eSteps(){const d=V.d;d.ills=d.ills||[];while(d.ills.length<d.steps.length)d.ills.push('');document.getElementById('esteps').innerHTML=d.steps.map((s,i)=>{const il=d.ills[i];return`<div class="srow"><span class="drag" aria-label="ドラッグで並べ替え"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span><span class="num">${i+1}</span><textarea data-f="step" data-i="${i}" rows="2" placeholder="手順を入力">${esc(s)}</textarea><button class="x" data-act="sdel" data-i="${i}" aria-label="削除">×</button><button class="illb" data-act="ill" data-i="${i}">${ILLS[il]?`<span class="i">${ILLS[il]}</span>${esc(illName(il))}（変更）`:'＋ イラストを入れる'}</button></div>`}).join('')}
 function shrink(file){return new Promise((ok,ng)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.8))};img.onerror=ng;img.src=url})}
 let lastStep=null;
+function dragSort(box,sel,onMove){
+  box.addEventListener('pointerdown',e=>{
+    const h=e.target.closest('.drag');if(!h||!box.contains(h))return;e.preventDefault();
+    const row=h.closest(sel),rows=[...box.querySelectorAll(sel)],from=rows.indexOf(row);if(from<0)return;
+    document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+    const sy0=scrollY,tops=rows.map(r=>r.getBoundingClientRect().top+sy0),hs=rows.map(r=>r.getBoundingClientRect().height);
+    const slot=k=>k<rows.length-1?tops[k+1]-tops[k]:hs[k]+6;
+    const y0=e.clientY;let to=from,last=e.clientY,raf=0;row.classList.add('dragging');try{h.setPointerCapture(e.pointerId)}catch(_){}
+    const layout=()=>{const dy=last-y0+(scrollY-sy0);row.style.transform=`translateY(${dy}px)`;const cy=tops[from]+hs[from]/2+dy;to=from;
+      for(let k=0;k<from;k++)if(cy<tops[k]+hs[k]/2){to=k;break}
+      for(let k=rows.length-1;k>from;k--)if(cy>tops[k]+hs[k]/2){to=k;break}
+      rows.forEach((r,k)=>{if(r===row)return;let sh=0;if(from<to&&k>from&&k<=to)sh=-slot(from);if(to<from&&k>=to&&k<from)sh=slot(from);r.style.transform=sh?`translateY(${sh}px)`:''})};
+    const tick=()=>{raf=0;const ed=last<90?-10:last>innerHeight-120?10:0;if(ed){scrollBy(0,ed);layout();raf=requestAnimationFrame(tick)}};
+    const move=ev=>{last=ev.clientY;layout();if(!raf)raf=requestAnimationFrame(tick)};
+    const up=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);cancelAnimationFrame(raf);
+      rows.forEach(r=>r.style.transform='');row.classList.remove('dragging');if(to!==from)onMove(from,to)};
+    h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+  });
+}
 function symPop(btn,i){
   document.querySelectorAll('.pop').forEach(p=>p.remove());
   const cur=V.d.ings[i].sym||'・',r=btn.getBoundingClientRect(),el=document.createElement('div');el.className='pop';
