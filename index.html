@@ -373,10 +373,12 @@ function calc(r){
   const rows=(r.ings||[]).map(row=>{
     if(!String(row.name||'').trim())return{st:'blank'};
     const g=findIng(row.name);if(!g){miss++;return{st:'unreg'}}
-    const q=num(row.qty),gr=grams(g,q,row.unit);
+    const q=num(row.qty);
+    if(q!=null&&row.unit===g.base.unit&&g.base.amt){const f=q/g.base.amt;NUT.forEach(([k])=>tot[k]+=(+g.n[k]||0)*f);return{st:'ok',g,kcal:(+g.n.kcal||0)*f}}
+    const gr=grams(g,q,row.unit);
     if(gr==='skip')return{st:'skip',g};
     if(gr==null){miss++;return{st:q==null?'noqty':'nounit',g}}
-    const bg=grams(g,g.base.amt,g.base.unit)||100,f=gr/bg;
+    const bg=grams(g,g.base.amt,g.base.unit);if(!bg){miss++;return{st:'nounit',g}}const f=gr/bg;
     NUT.forEach(([k])=>tot[k]+=(+g.n[k]||0)*f);
     return{st:'ok',g,kcal:(+g.n.kcal||0)*f};
   });
@@ -746,12 +748,9 @@ const NOBASE=['少々','適量','お好みで'];
 const baseUnits=g=>{const l=allUnits(Object.keys(g.w||{})).filter(u=>!NOBASE.includes(u));if(g.base&&g.base.unit&&!l.includes(g.base.unit))l.push(g.base.unit);return l};
 function rebase(nu){
   if(NOBASE.includes(nu))return;readIng();const g=V.g;
-  const amt=['g','ml','cc'].includes(nu)?100:1,oldG=grams(g,g.base.amt,g.base.unit),newG=grams(g,amt,nu);
+  const amt=['g','ml','cc'].includes(nu)?100:1;
   const sel=document.getElementById('gbunit');if(![...sel.options].some(o=>o.value===nu))sel.insertAdjacentHTML('beforeend',`<option>${esc(nu)}</option>`);
   sel.value=nu;document.getElementById('gbamt').value=amt;
-  const has=NUT.some(([k])=>+g.n[k]);
-  if(has&&oldG&&newG&&oldG!=='skip'&&newG!=='skip'&&Math.abs(oldG-newG)>1e-9){const f=newG/oldG;document.querySelectorAll('[data-n]').forEach(i=>{const v=num(i.value);if(v!=null)i.value=Math.round(v*f*10)/10});toast(`栄養を${amt}${nu}あたりに換算しました`)}
-  else if(has&&!newG)toast(`「1${nu}」の重さを入れると、栄養を自動で換算できます`);
   g.base={amt,unit:nu};
 }
 function readIng(){
@@ -957,7 +956,7 @@ app.addEventListener('change',e=>{const t=e.target,f=t.dataset.f,i=+t.dataset.i;
     else if(f==='tu')d.tu=t.value;
     else if(f==='iunit'){d.ings[i].unit=t.value;upd()}
     else if(f==='iname'){const g=findIng(t.value),row=d.ings[i];if(g&&row.unit==='g'&&g.unit!=='g'){row.unit=g.unit;const sl=document.querySelector(`[data-f=iunit][data-i="${i}"]`);if(sl){const us=allUnits(Object.keys(g.w||{}));sl.innerHTML=us.map(u=>`<option ${u===row.unit?'selected':''}>${esc(u)}</option>`).join('')}upd()}}}
-  if(V.name==='ing'&&(t.id==='gunit'||t.id==='gbunit')){rebase(t.value);return}
+  if(V.name==='ing'&&t.id==='gunit'){rebase(t.value);return}
   if(V.name==='settings'&&f==='age'){prof().age=+t.value;saveSettings();render()}
 });
 app.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.f==='step')lastStep=e.target});
