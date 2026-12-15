@@ -200,8 +200,12 @@ option:disabled{color:#cfc4c7}
 </style>
 
 <style>
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--soft);border-radius:999px;padding:4px;margin-bottom:12px}
-.tabs button{min-height:42px;border-radius:999px;color:var(--pink);font-size:14px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--soft);border-radius:999px;padding:4px;margin-bottom:12px}
+.tabs button{min-height:40px;border-radius:999px;color:var(--pink);font-size:12.5px;padding:0 2px;white-space:nowrap}
+.istyle{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:10px;background:#fff}
+.istyle.on{border-color:var(--pink);background:var(--soft)}
+.istyle .ih{display:flex;justify-content:space-between;align-items:center}.istyle .ih b{font-size:14.5px}.istyle .ih em{font-style:normal;font-size:11px;color:#fff;background:var(--pink);border-radius:999px;padding:1px 8px}
+.irow4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}.irow4 span{background:#fff;border-radius:10px;border:1px solid var(--line)}.irow4 svg{display:block;width:100%;height:auto}
 .tabs button.on{background:#fff;font-weight:700;box-shadow:0 2px 8px rgba(227,135,159,.18)}
 .cbox{border:1.5px solid var(--line);border-radius:18px;margin-top:12px;overflow:hidden}
 .c1{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 16px;background:var(--soft);font-size:17px;font-weight:700;text-align:left}
@@ -352,8 +356,30 @@ const ILLG=[['切る',[['cut','切る'],['mince','みじん切り'],['julienne',
  ['焼く',[['bake1','弱火'],['bake2','中火'],['bake3','強火'],['lidfry','蒸し焼き']]],['炒める',[['fry1','弱火'],['fry2','中火'],['fry3','強火']]],['煮る',[['stew1','弱火'],['stew2','中火'],['stew3','強火'],['reduce','煮詰める']]],
  ['加熱',[['boil','ゆでる'],['steam','蒸す'],['deep','揚げる'],['grill','魚焼きグリル'],['toaster','トースター'],['micro','電子レンジ'],['oven','オーブン'],['rice','炊く']]],
  ['仕上げ',[['cool','冷ます'],['chill','冷やす'],['rest','置く・待つ'],['sprinkle','ふりかける'],['slicecut','切り分ける'],['plate','盛り付け']]]];
+
+/* イラストのタッチ（設定で選べる） */
+const FX={sticker:'<filter id="fx-st" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="3.2" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feGaussianBlur in="d" stdDeviation="2.2" result="b"/><feOffset in="b" dy="2" result="o"/><feFlood flood-color="#d9a3b1" flood-opacity=".55"/><feComposite in2="o" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>',
+ rough:'<filter id="fx-rg"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>',
+ water:'<filter id="fx-wc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="8" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.6" result="d"/><feGaussianBlur in="d" stdDeviation=".35" result="bl"/><feColorMatrix in="bl" type="matrix" values="1 0 0 0 .03  0 1 0 0 .03  0 0 1 0 .03  0 0 0 .9 0"/></filter>'};
+const FACEPOS=k=>/^(cut|mince|julienne|ring|half|ginkgo|ran|wedge|slice|dice|zaku|sogi|koguchi|sasagaki|slicecut)$/.test(k)?[24,75,.75]:/^(bake|fry|lidfry)/.test(k)?[46,66,.9]:/^(stew|reduce|boil)/.test(k)?[46,62,1]:
+ ({steam:[46,74,.8],deep:[46,70,.9],mix:[48,72,.9],soak:[48,72,.9],wash:[48,72,.9],sprinkle:[48,72,.9],marinate:[48,40,.8],micro:[40,52,.8],oven:[48,60,.8],rice:[30,66,.7],chill:[40,72,.8],rest:[44,67,.8],plate:[48,57,.9],measure:[30,57,.5],salt:[44,72,.7],coat:[40,63,.6],grate:[32,75,.6],peel:[40,63,.9],grill:[40,64,.7],toaster:[40,57,.6],cool:[44,64,.7]})[k]||[48,70,.8];
+const ISTY=[['A','今のタッチ','線＋パステル'],['B','ゆるキャラ風','道具に顔がついたかわいい描き方'],['C','シール風','白いふちと影のステッカー風'],['D','フラット','線のない、すっきり大人っぽい描き方'],['E','線画','ピンクの線だけのシンプルな描き方'],['F','手描き風','線をゆらした温かみのある描き方'],['G','水彩風','にじみのある絵本のような描き方']];
+const IXC={};
+function ILLX(k){const st=(S.settings&&S.settings.illStyle)||'A';if(!ILLS[k])return'';if(st==='A')return ILLS[k];const ck=st+k;if(IXC[ck])return IXC[ck];
+  const P=new DOMParser(),X=new XMLSerializer(),e=P.parseFromString(ILLS[k],'image/svg+xml').documentElement,NS='http://www.w3.org/2000/svg';
+  const addDef=f=>{let d=e.querySelector('defs');if(!d){d=document.createElementNS(NS,'defs');e.insertBefore(d,e.firstChild)}d.appendChild(P.parseFromString('<svg xmlns="'+NS+'">'+f+'</svg>','image/svg+xml').documentElement.firstChild)};
+  const wrapF=id=>{const g=document.createElementNS(NS,'g');g.setAttribute('filter',`url(#${id})`);[...e.childNodes].filter(n=>n.nodeName!=='defs').forEach(n=>g.appendChild(n));e.appendChild(g)};
+  const flat=()=>{e.setAttribute('stroke','none');e.querySelectorAll('*').forEach(n=>{if(n.tagName==='stop')return;const f=n.getAttribute('fill'),s2=n.getAttribute('stroke');if(f&&f!=='none'){if(!s2||s2==='#b8707e'||s2==='#cfc3c8')n.setAttribute('stroke','none')}else if(!s2)n.setAttribute('stroke','#e9a6b6')})};
+  if(st==='B'){const[x,y,sc]=FACEPOS(k);const g=P.parseFromString(`<g xmlns="${NS}" transform="translate(${x} ${y}) scale(${sc})"><circle cx="-6" cy="0" r="1.9" fill="#5a474c" stroke="none"/><circle cx="6" cy="0" r="1.9" fill="#5a474c" stroke="none"/><circle cx="-5.3" cy="-.6" r=".6" fill="#fff" stroke="none"/><circle cx="6.7" cy="-.6" r=".6" fill="#fff" stroke="none"/><path d="M-2 2.6q2 2 4 0" stroke="#5a474c" stroke-width="1.2" fill="none"/><ellipse cx="-10.5" cy="3.4" rx="2.6" ry="1.5" fill="#f7a8b8" stroke="none" opacity=".8"/><ellipse cx="10.5" cy="3.4" rx="2.6" ry="1.5" fill="#f7a8b8" stroke="none" opacity=".8"/></g>`,'image/svg+xml').documentElement;e.appendChild(document.importNode(g,true))}
+  else if(st==='C'){addDef(FX.sticker);wrapF('fx-st')}
+  else if(st==='D')flat();
+  else if(st==='E'){e.setAttribute('stroke','#e3879f');e.querySelectorAll('*').forEach(n=>{if(n.tagName==='stop')return;const f=n.getAttribute('fill');if(f&&f!=='none')n.setAttribute('fill','#fff');const s2=n.getAttribute('stroke');if(s2&&s2!=='none')n.setAttribute('stroke','#e3879f')})}
+  else if(st==='F'){addDef(FX.rough);wrapF('fx-rg')}
+  else if(st==='G'){flat();addDef(FX.water);wrapF('fx-wc')}
+  return IXC[ck]=X.serializeToString(e)}
+
 const illName=k=>{for(const[g,l]of ILLG){const f=l.find(x=>x[0]===k);if(f)return['焼く','炒める','煮る'].includes(g)&&/火$/.test(f[1])?g+'・'+f[1]:f[1]}return''};
-const illImg=k=>new Promise(ok=>{if(!ILLS[k]){ok(null);return}const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ILLS[k])});
+const illImg=k=>new Promise(ok=>{if(!ILLS[k]){ok(null);return}const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ILLX(k))});
 
 /* ---------- helpers ---------- */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -550,7 +576,7 @@ function vDetail(){
   <p class="nnote">栄養は1人前${T?`・%は${esc(S.settings.profile.nick||'あなた')}さんの1日の目安に対して`:''}${C.miss?`<span style="color:var(--pink)">・計算に入っていない材料が${C.miss}つあります</span>`:''}</p>
   <h2>材料<small>INGREDIENTS</small><span class="servc"><button data-act="sv" data-d="-1" aria-label="減らす">−</button>${V.sv}人前<button data-act="sv" data-d="1" aria-label="増やす">＋</button></span></h2>
   ${list.length?`<div class="ings">${cols.map((c,ci)=>`<div>${c.map((x,j)=>ingB(x,ci?half+j:j)).join('')}</div>`).join('')}</div><p class="small" style="margin:4px 2px 0">材料をタップすると、用意できた印がつきます</p>`:'<p class="mute">材料がまだありません</p>'}
-  ${steps.length?`<h2>作り方<small>STEPS</small></h2>${steps.map((o,i)=>`<div class="step ${ILLS[o.il]?'hi':''}"><span class="num">${i+1}</span><div>${esc(o.s).replace(/\n/g,'<br>')}</div>${ILLS[o.il]?`<div class="sill" title="${esc(illName(o.il))}">${ILLS[o.il]}</div>`:''}</div>`).join('')}`:''}
+  ${steps.length?`<h2>作り方<small>STEPS</small></h2>${steps.map((o,i)=>`<div class="step ${ILLS[o.il]?'hi':''}"><span class="num">${i+1}</span><div>${esc(o.s).replace(/\n/g,'<br>')}</div>${ILLS[o.il]?`<div class="sill" title="${esc(illName(o.il))}">${ILLX(o.il)}</div>`:''}</div>`).join('')}`:''}
   ${r.memo?`<h2>メモ<small>MEMO</small></h2><p class="memo">${esc(r.memo).replace(/\n/g,'<br>')}</p>`:''}`;
 }
 
@@ -820,7 +846,7 @@ function upd(){
     else{h.className='hint warn';h.textContent=`「${V.d.ings[i].unit}」の重さが未設定（タップして設定）`;h.onclick=()=>openIng(r.g)}});
   const m=document.getElementById('emiss');if(m)m.textContent=C.miss?`計算に入っていない材料が${C.miss}つあります`:'';
 }
-function eSteps(){const d=V.d;d.ills=d.ills||[];while(d.ills.length<d.steps.length)d.ills.push('');document.getElementById('esteps').innerHTML=d.steps.map((s,i)=>{const il=d.ills[i];return`<div class="srow"><span class="drag" aria-label="ドラッグで並べ替え"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span><span class="num">${i+1}</span><textarea data-f="step" data-i="${i}" rows="2" placeholder="手順を入力">${esc(s)}</textarea><button class="x" data-act="sdel" data-i="${i}" aria-label="削除">×</button><button class="illb" data-act="ill" data-i="${i}">${ILLS[il]?`<span class="i">${ILLS[il]}</span>${esc(illName(il))}（変更）`:'＋ イラストを入れる'}</button></div>`}).join('')}
+function eSteps(){const d=V.d;d.ills=d.ills||[];while(d.ills.length<d.steps.length)d.ills.push('');document.getElementById('esteps').innerHTML=d.steps.map((s,i)=>{const il=d.ills[i];return`<div class="srow"><span class="drag" aria-label="ドラッグで並べ替え"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span><span class="num">${i+1}</span><textarea data-f="step" data-i="${i}" rows="2" placeholder="手順を入力">${esc(s)}</textarea><button class="x" data-act="sdel" data-i="${i}" aria-label="削除">×</button><button class="illb" data-act="ill" data-i="${i}">${ILLS[il]?`<span class="i">${ILLX(il)}</span>${esc(illName(il))}（変更）`:'＋ イラストを入れる'}</button></div>`}).join('')}
 function shrink(file){return new Promise((ok,ng)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.8))};img.onerror=ng;img.src=url})}
 let lastStep=null;
 function dragSort(box,sel,onMove){
@@ -954,7 +980,7 @@ function presetPicker(onPick){
 /* ---------- 設定 ---------- */
 function vSettings(){
   const t=V.tab||'cat';
-  const tabs=[['cat','項目'],['ing','材料'],['unit','単位'],['user','ユーザー']];
+  const tabs=[['cat','項目'],['ing','材料'],['unit','単位'],['ill','イラスト'],['user','ユーザー']];
   let body='',bar='';
   if(t==='cat'){
     const cnt=(lv,id)=>S.recipes.filter(r=>(r.cat||[])[lv]===id).length;
@@ -964,6 +990,11 @@ function vSettings(){
     body=`<div class="search">${lens}<input id="gq" type="search" placeholder="登録した材料をさがす" value="${esc(V.gq||'')}"></div>
     <p class="small">成分表の${FOODS.length}品は最初から入っていて、レシピ入力で候補に出ます。ここには、自分で登録した材料や、数値を直した材料が並びます。<span class="badge">成分表</span>は成分表をもとにした値、<span class="badge me">自分で入力</span>は自分で入れた値です。</p><div id="glist"></div>`;
     bar=`<button class="btn sub" data-act="padd">成分表から追加</button><button class="btn" data-act="gnew">＋ 材料を登録</button>`;
+  }else if(t==='ill'){
+    const cur=S.settings.illStyle||'A',sm=['mince','fry2','boil','plate'];
+    body=`<p class="small">作り方に入れるイラストの描き方を選べます。レシピ画面・イラストの選択・保存する画像のすべてに反映されます。</p>`+ISTY.map(([k,n,d])=>{const keep=S.settings.illStyle;S.settings.illStyle=k;const h=sm.map(x=>`<span>${ILLX(x)}</span>`).join('');S.settings.illStyle=keep;
+      return`<button class="istyle ${cur===k?'on':''}" data-act="istyle" data-v="${k}"><span class="ih"><b>${k}　${n}</b>${cur===k?'<em>選択中</em>':''}</span><span class="small">${d}</span><span class="irow4">${h}</span></button>`}).join('');
+    bar=`<button class="btn" data-act="home">一覧にもどる</button>`;
   }else if(t==='unit'){
     body=`<p class="small">レシピ入力の単位のプルダウンに出ます。「1つまみ＝1g」のように、どの材料でも同じ重さの単位は重さを入れておくと栄養が計算されます。材料によって重さが違う単位（例：1房）は、材料の設定で重さを入れてください。</p>
     <div class="lbl"><span>自分で追加した単位</span></div>${S.settings.units.map((u,i)=>`<button class="li" data-act="uedit" data-i="${i}"><span><span class="n">${esc(u.name)}</span><br><span class="small">${u.g?'1'+esc(u.name)+'＝'+u.g+'g':'重さは材料ごとに設定'}</span></span><span style="color:var(--org)">›</span></button>`).join('')||'<p class="mute small">まだありません</p>'}
@@ -1026,12 +1057,13 @@ const ACT={
   open:t=>{V.y=scrollY;go({name:'detail',id:t.dataset.id})},
   edit:()=>{const r=S.recipes.find(x=>x.id===V.id);const d=JSON.parse(JSON.stringify(r));d.cat=d.cat||['','',''];d.ings=d.ings&&d.ings.length?d.ings:[blankRow()];d.steps=d.steps&&d.steps.length?d.steps:[''];d.ills=d.ills||[];go({name:'edit',d,sg:null})},
   img:()=>saveImage(),
+  istyle:t=>{S.settings.illStyle=t.dataset.v;saveSettings();keepY(render);toast('イラストのタッチを変えました')},
   ocr:()=>ocrStart(),
   lfr:()=>{Object.assign(LF,{c:['','',''],time:'',kcal:'',nut:[],ing:'',photo:false});lfUpdate()},
   ftog:()=>{LF.open=!LF.open;fpanel()},
   fset:t=>{const k=t.dataset.k,v=t.dataset.v;if(k==='nut'){LF.nut=LF.nut.includes(v)?LF.nut.filter(x=>x!==v):[...LF.nut,v]}else if(k==='photo')LF.photo=!LF.photo;else LF[k]=LF[k]===v?'':v;lfUpdate()},
   fclr:t=>{const k=t.dataset.k;if(k==='c')LF.c=['','',''];else if(k.startsWith('nut:'))LF.nut=LF.nut.filter(x=>x!==k.slice(4));else if(k==='photo')LF.photo=false;else LF[k]='';lfUpdate()},
-  ill:t=>{const i=+t.dataset.i,cur=V.d.ills[i]||'';sheet(`<div class="shd"><button data-x>‹ 戻る</button><h3>イラストを選ぶ</h3><span style="width:52px"></span></div><div class="illsc">${ILLG.map(([g,l])=>`<div class="illh">${g}</div><div class="illg">${l.map(([k,n])=>`<button data-k="${k}" class="${cur===k?'on':''}">${ILLS[k]}${n}</button>`).join('')}</div>`).join('')}<div class="illh">なし</div><div class="illg"><button data-k="" class="${cur?'':'on'}"><svg viewBox="0 0 96 96" fill="none" stroke="#e8c9d2" stroke-width="3" stroke-linecap="round"><circle cx="48" cy="48" r="26"/><path d="M30 66L66 30"/></svg>なし</button></div></div>`,(el,close)=>el.addEventListener('click',e=>{if(e.target.closest('[data-x]')){close();return}const b=e.target.closest('[data-k]');if(!b)return;V.d.ills[i]=b.dataset.k;close();eSteps()}),false,'half')},
+  ill:t=>{const i=+t.dataset.i,cur=V.d.ills[i]||'';sheet(`<div class="shd"><button data-x>‹ 戻る</button><h3>イラストを選ぶ</h3><span style="width:52px"></span></div><div class="illsc">${ILLG.map(([g,l])=>`<div class="illh">${g}</div><div class="illg">${l.map(([k,n])=>`<button data-k="${k}" class="${cur===k?'on':''}">${ILLX(k)}${n}</button>`).join('')}</div>`).join('')}<div class="illh">なし</div><div class="illg"><button data-k="" class="${cur?'':'on'}"><svg viewBox="0 0 96 96" fill="none" stroke="#e8c9d2" stroke-width="3" stroke-linecap="round"><circle cx="48" cy="48" r="26"/><path d="M30 66L66 30"/></svg>なし</button></div></div>`,(el,close)=>el.addEventListener('click',e=>{if(e.target.closest('[data-x]')){close();return}const b=e.target.closest('[data-k]');if(!b)return;V.d.ills[i]=b.dataset.k;close();eSteps()}),false,'half')},
   settings:t=>{V.y=scrollY;go({name:'settings',tab:t.dataset.t||'cat'})},
   tab:t=>{V.tab=t.dataset.t;render()},
   sv:t=>{V.sv=Math.max(1,V.sv+ +t.dataset.d);keepY(render)},
