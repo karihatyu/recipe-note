@@ -769,7 +769,7 @@ function parseNut(t){
   if((v=g('炭水化物'))!=null)o.c=v;else if((v=g('糖質'))!=null)o.c=v;
   if((v=g('食物繊維(?:総量)?'))!=null)o.fib=v;
   if((v=g('食塩相当量|食塩|塩分'))!=null)o.salt=v;else{const m=t.match(new RegExp('ナトリウム'+L+'([\\d.]+)\\s*(mg|g)'));if(m)o.salt=Math.round(parseFloat(m[1])*(m[2]==='mg'?1:1000)*2.54/100)/10}
-  const b=t.match(/([\d.]+)\s*(g|ml|mL)\s*(?:あたり|当たり|中|につき)/)||t.match(/(?:あたり|当たり)[^\d\n]{0,4}([\d.]+)\s*(g|ml)/);if(b)o.base={amt:parseFloat(b[1]),unit:b[2].toLowerCase()};
+  const UB='g|ml|mL|個|本|枚|尾|匹|杯|切れ|片|玉|束|袋|パック|缶|房|株|丁|大さじ|小さじ|カップ';const b=t.match(new RegExp('([\\d.]+)\\s*('+UB+')\\s*(?:\\([^)]*\\))?\\s*(?:あたり|当たり|につき)'))||t.match(new RegExp('(大さじ|小さじ)\\s*([\\d.]+)\\s*(?:あたり|当たり)'));if(b){if(/^(大さじ|小さじ)$/.test(b[1]))o.base={amt:parseFloat(b[2]),unit:b[1]};else o.base={amt:parseFloat(b[1]),unit:b[2]==='mL'?'ml':b[2]}}
   return o;
 }
 function pasteSheet(){
@@ -787,28 +787,27 @@ function pasteSheet(){
     el.querySelector('[data-x]').onclick=close;
     el.querySelector('[data-p]').onclick=async()=>{try{const t=await navigator.clipboard.readText();el.querySelector('#pt').value=t;show()}catch(e){toast('下の欄に長押しで貼り付けてください');el.querySelector('#pt').focus()}};
     el.querySelector('[data-ok]').onclick=()=>{if(!found)return;NUT.forEach(([k])=>{if(found[k]!=null){const i=document.querySelector(`[data-n="${k}"]`);if(i)i.value=found[k]}});
-      if(found.base){const a=document.getElementById('gbamt'),u=document.getElementById('gbunit');if(a)a.value=found.base.amt;if(u&&[...u.options].some(o=>o.value===found.base.unit))u.value=found.base.unit}
+      if(found.base){const a=document.getElementById('gbamt'),u=document.getElementById('gbunit');if(a)a.value=found.base.amt;if(u){if(![...u.options].some(o=>o.value===found.base.unit))u.insertAdjacentHTML('beforeend',`<option>${esc(found.base.unit)}</option>`);u.value=found.base.unit}}
       close();toast('栄養を入れました。必要なら直してください')};
   });
 }
 let webPending=false;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&webPending&&V.name==='ing'){webPending=false;setTimeout(pasteSheet,350)}});
-function openGoogle(name){webPending=true;const a=document.createElement('a');a.href='https://www.google.com/search?q='+encodeURIComponent(name+' 100g カロリー たんぱく質 脂質 炭水化物 食塩相当量');a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function openGoogle(name,amt,unit){webPending=true;const a=document.createElement('a');a.href='https://www.google.com/search?q='+encodeURIComponent(name+' '+amt+unit+' カロリー たんぱく質 脂質 炭水化物 食塩相当量');a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
 function webSearch(){
   readIng();const g=V.g;if(!g.name){toast('先に材料名を入れてください');return}
-  const amt=g.base.amt||100,unit=g.base.unit||'g',bg=grams(g,amt,unit)||(unit==='g'||unit==='ml'?amt:100);
-  const f=bg/100,round=v=>Math.round(v*10)/10;
-  const local=suggest(g.name).map(x=>({name:x.name,n:x.n,base:x}));
+  const amt=g.base.amt||100,unit=g.base.unit||'g',round=v=>Math.round(v*10)/10;
+  const local=suggest(g.name).map(x=>{const m={...x,w:{...(x.w||{}),...(g.w||{})},tbsp:g.tbsp||x.tbsp};const bg=grams(m,amt,unit),b0=grams(x,x.base.amt,x.base.unit)||100;return{name:x.name,n:x.n,base:x,f:bg&&bg!=='skip'?bg/b0:null}}).filter(x=>x.f);
   sheet(`<div class="shd"><button data-x>‹ 戻る</button><h3>「${esc(g.name)}」を調べる</h3><span style="width:40px"></span></div>
   <button class="btn" data-g style="width:100%;min-height:46px;font-size:15px;margin-top:10px">ウェブで調べる（Googleが開きます）</button>
   <p class="small" style="margin:6px 2px 0">開いたページで栄養の部分をコピーしてアプリに戻ると、読み取り画面が開きます。</p>
-  ${local.length?`<div class="illh" style="margin-top:12px">成分表の候補（${esc(amt)}${esc(unit)}あたり）</div><div class="plist" id="wl" style="max-height:30vh">${local.map((it,i)=>`<button data-w="${i}"><span class="nl">${esc(it.name)}<span class="badge">成分表</span></span><span class="mute">${Math.round(it.n.kcal*f)}kcal</span></button>`).join('')}</div>`:''}
+  ${local.length?`<div class="illh" style="margin-top:12px">成分表の候補（${esc(amt)}${esc(unit)}あたり）</div><div class="plist" id="wl" style="max-height:30vh">${local.map((it,i)=>`<button data-w="${i}"><span class="nl">${esc(it.name)}<span class="badge">成分表</span></span><span class="mute">${Math.round(it.n.kcal*it.f)}kcal</span></button>`).join('')}</div>`:''}
   <button class="addl" data-pp style="margin-top:6px"><span>＋</span>コピー済みの内容を貼り付ける</button>`,(el,close)=>{
     el.querySelector('[data-x]').onclick=close;
-    el.querySelector('[data-g]').onclick=()=>{close();openGoogle(g.name)};
+    el.querySelector('[data-g]').onclick=()=>{close();openGoogle(g.name,amt,unit)};
     el.querySelector('[data-pp]').onclick=()=>{close();pasteSheet()};
     const wl=el.querySelector('#wl');if(wl)wl.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const it=local[+b.dataset.w];
-      NUT.forEach(([k])=>{const inp=document.querySelector(`[data-n="${k}"]`);if(inp)inp.value=round((+it.n[k]||0)*f)});
+      NUT.forEach(([k])=>{const inp=document.querySelector(`[data-n="${k}"]`);if(inp)inp.value=round((+it.n[k]||0)*it.f)});
       const gi=document.getElementById('gtbsp');if(gi&&!gi.value&&it.base.tbsp)gi.value=it.base.tbsp;
       close();toast('栄養を入れました。必要なら直してください')});
   },false,'half');
@@ -899,7 +898,7 @@ const ACT={
   img:()=>saveImage(),
   ocr:()=>ocrStart(),
   lfr:()=>{LF.c=['','',''];vList()},
-  ill:t=>{const i=+t.dataset.i,cur=V.d.ills[i]||'';sheet(`<div class="shd"><button data-x>‹ 戻る</button><h3>イラストを選ぶ</h3><button class="nn" data-k="">なしにする</button></div><div class="illsc">${ILLG.map(([g,l])=>`<div class="illh">${g}</div><div class="illg">${l.map(([k,n])=>`<button data-k="${k}" class="${cur===k?'on':''}">${ILLS[k]}${n}</button>`).join('')}</div>`).join('')}</div>`,(el,close)=>el.addEventListener('click',e=>{if(e.target.closest('[data-x]')){close();return}const b=e.target.closest('[data-k]');if(!b)return;V.d.ills[i]=b.dataset.k;close();eSteps()}),false,'half')},
+  ill:t=>{const i=+t.dataset.i,cur=V.d.ills[i]||'';sheet(`<div class="shd"><button data-x>‹ 戻る</button><h3>イラストを選ぶ</h3><span style="width:52px"></span></div><div class="illsc">${ILLG.map(([g,l])=>`<div class="illh">${g}</div><div class="illg">${l.map(([k,n])=>`<button data-k="${k}" class="${cur===k?'on':''}">${ILLS[k]}${n}</button>`).join('')}</div>`).join('')}<div class="illh">なし</div><div class="illg"><button data-k="" class="${cur?'':'on'}"><svg viewBox="0 0 96 96" fill="none" stroke="#e8c9d2" stroke-width="3" stroke-linecap="round"><circle cx="48" cy="48" r="26"/><path d="M30 66L66 30"/></svg>なし</button></div></div>`,(el,close)=>el.addEventListener('click',e=>{if(e.target.closest('[data-x]')){close();return}const b=e.target.closest('[data-k]');if(!b)return;V.d.ills[i]=b.dataset.k;close();eSteps()}),false,'half')},
   settings:t=>{V.y=scrollY;go({name:'settings',tab:t.dataset.t||'cat'})},
   tab:t=>{V.tab=t.dataset.t;render()},
   sv:t=>{V.sv=Math.max(1,V.sv+ +t.dataset.d);keepY(render)},
