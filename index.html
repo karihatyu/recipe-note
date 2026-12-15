@@ -33,6 +33,7 @@ main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px)
 .top button{min-height:44px;font-size:15px}
 .top .r{display:flex;gap:18px}
 .top .del{color:var(--pink)}
+.ocrb{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--pink);background:var(--soft);border:1.5px solid var(--pinks);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:700}
 .eye{color:var(--org);font-size:12px;font-weight:700;letter-spacing:.14em;margin-top:10px}
 h1{font-size:30px;line-height:1.25;margin:2px 0 16px;font-weight:700}
 h2{font-size:18px;margin:24px 0 10px;display:flex;align-items:center;gap:8px;font-weight:700}
@@ -519,12 +520,115 @@ async function saveImage(){
     const d=el.querySelector('[data-d]');if(d){d.href=url;d.download=file.name}});
 }
 
+/* ---------- 画像の文字からレシピを読み取る ---------- */
+const QU='g|kg|mg|ml|mL|ML|cc|CC|L|l|個|本|枚|切れ|切|片|かけ|玉|束|袋|パック|缶|合|杯|尾|房|株|丁|カップ|つまみ|cm|粒|匹|膳|さじ|リットル';
+const CIRC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+function ocrClean(t){
+  return String(t||'').replace(/[０-９Ａ-Ｚａ-ｚ．／（）：＋－]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/½/g,'1/2').replace(/⅓/g,'1/3').replace(/¼/g,'1/4').replace(/⅔/g,'2/3').replace(/¾/g,'3/4')
+    .split('\n').map(l=>l.replace(/([^\x00-\x7F])[ \t　]+(?=[^\x00-\x7F])/g,'$1').replace(/([^\x00-\x7F])[ \t]+(?=[\(\)])/g,'$1').replace(/(\d)\s+(?=[\d\/\.])/g,'$1').replace(/([A-Za-z])\s+(?=[^\x00-\x7F])/g,'$1').replace(/\s+/g,' ').trim()).filter(Boolean);
+}
+function joinPages(pages){ // スクショの境目で重なった行を1つにまとめる
+  let out=[];
+  pages.forEach(lines=>{
+    if(out.length){let best=0;for(let k=Math.min(8,lines.length,out.length);k>0;k--){const a=out.slice(-k).map(norm).join('|'),b=lines.slice(0,k).map(norm).join('|');if(a===b){best=k;break}}
+      lines=lines.slice(best)}
+    out=out.concat(lines)});
+  return out;
+}
+const isNoise=l=>/^\d{1,2}:\d{2}/.test(l)||/(LTE|4G|5G|Wi-?Fi|http|www\.|\.com|\.jp|広告|PR$|シェア|保存|お気に入り|いいね|コメント|ログイン)/i.test(l)||/^[\d\s%:\-|・.、。]+$/.test(l)&&!/^\d{1,2}[\.\)]?$/.test(l);
+function parseQty(l){
+  let m;l=l.replace(/[…‥・\.:：\s]+$/,'');
+  if(m=l.match(/^(.*?)[\s…‥・\.:：]*(大さじ|小さじ)\s*([\d\.\/]+(?:\s*と\s*[\d\/]+)?)?\s*(?:弱|強)?$/))return{name:m[1],qty:(m[3]||'1').replace(/\s*と\s*/,' '),unit:m[2]};
+  if(m=l.match(new RegExp(`^(.*?)[\\s…‥・\\.:：]*([\\d\\.\\/]+(?:[~〜～\\-][\\d\\.\\/]+)?)\\s*(${QU})(?:分|程度|くらい|弱|強)?(?:\\(.*\\))?$`)))return{name:m[1],qty:m[2],unit:m[3]};
+  if(m=l.match(/^(.*?)[\s…‥・\.:：]*(少々|少量|適量|適宜|お好みで|ひとつまみ|ひとかけ|1かけ)$/)){const u=m[2];return{name:m[1],qty:/ひと|1かけ/.test(u)?'1':'',unit:u==='ひとつまみ'?'つまみ':/かけ/.test(u)?'片':u==='少量'?'少々':u==='適宜'?'適量':u}}
+  if(m=l.match(/^(.*?[^\d\s\/\.])[\s…‥・\.:：]+([\d\.\/]+)$/))return{name:m[1],qty:m[2],unit:''};
+  return null;
+}
+function cleanName(n){return String(n||'').replace(/^[・●○◎☆★□■△▲◇◆♡\-\*•·]+\s*/,'').replace(/[…‥・\.:：\s]+$/,'').trim()}
+function groupSym(n){let m=n.match(/^(?:[【\[\(<＜《]?([AaBbCcＡＢＣⒶⒷⒸ])[】\]\)>＞》]?)[\s\.:：]*(.+)$/);if(m&&m[2]&&m[2].length>=1&&/[^\x00-\x7F]/.test(m[2])){const g=m[1].toUpperCase().replace('Ａ','A').replace('Ｂ','B').replace('Ｃ','C').replace('Ⓐ','A').replace('Ⓑ','B').replace('Ⓒ','C');return{sym:{A:'○',B:'△',C:'□'}[g]||'・',name:m[2]}}
+  const s=n.match(/^([○◎●☆★□■△▲◇◆♡])\s*(.+)$/);if(s)return{sym:s[1]==='◎'||s[1]==='●'?'○':s[1]==='★'?'☆':s[1]==='■'?'□':s[1]==='▲'?'△':s[1]==='◆'||s[1]==='◇'?'□':s[1],name:s[2]};return{sym:'・',name:n}}
+function parseRecipe(lines){
+  const R={name:'',serv:'',time:'',tu:'分',ings:[],steps:[],memo:''};
+  let mode='head',cur=null,pendNum=false,sawIngHead=false;const memo=[];
+  const H_ING=/^[【\[<＜■●◆・]?\s*(材料|ざいりょう|用意するもの)/,H_STEP=/^[【\[<＜■●◆・]?\s*(作り方|つくり方|作りかた|手順|調理手順|レシピ手順|How\s*to)/i,H_MEMO=/^[【\[<＜■●◆・]?\s*(ポイント|コツ|メモ|ひとこと|アレンジ|保存方法|栄養)/;
+  const stepStart=l=>{let m=l.match(new RegExp(`^([${CIRC}])\\s*(.*)$`));if(m)return m[2];m=l.match(/^(?:STEP\s*)?(\d{1,2})\s*[\.\)）、．:：]\s*(.+)$/i);if(m)return m[2];m=l.match(/^(\d{1,2})\s+([^\d\s].+)$/);if(m&&mode==='step')return m[2];return null};
+  for(let l of lines){
+    if(isNoise(l))continue;
+    const sv=l.match(/(\d+)\s*[~〜～\-]?\s*\d*\s*(人分|人前|名分|人份)/);if(sv&&!R.serv&&mode!=='step')R.serv=sv[1];
+    const tm=l.match(/(?:調理時間|所要時間|調理|時間|目安)[^\d]{0,4}(?:約)?(\d+)\s*(分|時間)/)||(mode!=='step'&&l.length<14&&l.match(/^(?:約|⏱|🕒)?\s*(\d+)\s*(分|時間)(?:以内|程度|くらい)?$/));
+    if(tm&&!R.time){R.time=tm[1];R.tu=tm[2]==='時間'?'時間':'分';if(l.replace(tm[0],'').replace(/[\s:：約]/g,'').length<3)continue}
+    if(H_ING.test(l)){mode='ing';sawIngHead=true;continue}
+    if(H_STEP.test(l)){mode='step';cur=null;continue}
+    if(H_MEMO.test(l)&&mode!=='ing'){mode='memo';continue}
+    if(mode==='head'||mode==='auto'){
+      const q=parseQty(l);
+      if(q&&cleanName(q.name)){mode='auto'}
+      else if(stepStart(l)&&mode==='auto'){mode='step';cur=null}
+      else{if(!R.name&&mode==='head'&&!sv&&!tm&&/[^\x00-\x7F]/.test(l)&&l.length<=30&&l.length>=2)R.name=l.replace(/^[【\[「『]|[】\]」』]$/g,'').replace(/[\s|｜].*(レシピ|作り方).*$/,'').replace(/(の)?(レシピ|作り方)$/,'').trim();continue}
+    }
+    if(mode==='ing'||mode==='auto'){
+      const q=parseQty(l);
+      if(q&&cleanName(q.name)){const g=groupSym(cleanName(q.name));R.ings.push({sym:g.sym,name:cleanName(g.name),qty:q.qty,unit:q.unit});continue}
+      if(q&&!cleanName(q.name)&&R.ings.length&&!R.ings[R.ings.length-1].qty&&!R.ings[R.ings.length-1].unit){const last=R.ings[R.ings.length-1];last.qty=q.qty;last.unit=q.unit;continue}
+      if(/^[【\[<＜(（]?[AaBbCcＡＢＣⒶⒷⒸ][】\]>＞)）]?$/.test(l)||/^[【\[<＜《].{1,10}[】\]>＞》]$/.test(l))continue;
+      if(mode==='ing'&&l.length<=16&&!stepStart(l)){const g=groupSym(cleanName(l));R.ings.push({sym:g.sym,name:cleanName(g.name),qty:'',unit:''});continue}
+      if(stepStart(l)){mode='step';cur=null}else continue;
+    }
+    if(mode==='step'){
+      if(/^\d{1,2}$/.test(l)||new RegExp(`^[${CIRC}]$`).test(l)){pendNum=true;continue}
+      const st=stepStart(l);
+      if(st!=null||pendNum||!cur){R.steps.push(st!=null?st:l);cur=R.steps.length-1;pendNum=false}
+      else R.steps[cur]+=(/[。！!？?]$/.test(R.steps[cur])?'':'')+l;
+      continue;
+    }
+    if(mode==='memo')memo.push(l);
+  }
+  if(R.steps.length===1&&(R.steps[0].match(/。/g)||[]).length>1)R.steps=R.steps[0].split(/(?<=。)/).map(s=>s.trim()).filter(Boolean);
+  R.steps=R.steps.map(s=>s.trim()).filter(s=>s.length>1);
+  R.ings=R.ings.filter(x=>x.name&&x.name.length<=24);
+  R.memo=memo.join('\n');
+  return R;
+}
+
+/* 文字認識（スマホの中だけで処理・画像は保存しない） */
+let TESS=null;
+function loadTess(){if(window.Tesseract)return Promise.resolve();if(TESS)return TESS;TESS=new Promise((ok,ng)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=ok;sc.onerror=()=>{TESS=null;ng()};document.head.appendChild(sc)});return TESS}
+function prepImage(file){return new Promise((ok,ng)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,1800/img.width),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c)};img.onerror=()=>{URL.revokeObjectURL(url);ng()};img.src=url})}
+async function importImages(files){
+  files=[...files];if(!files.length)return;
+  let cancelled=false,worker=null;
+  const close=sheet(`<h3>画像から読み込み中</h3><p class="small" id="ocs">準備しています…</p><div style="height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:10px 0"><div id="ocb" style="height:100%;width:0;background:var(--grad);transition:width .2s"></div></div><p class="small">初めてのときは、日本語を読むためのデータ（十数MB）を読み込むので少し時間がかかります。画像は保存されません。</p><div class="row"><button class="btn sub" data-c>やめる</button></div>`,(el,cl)=>{el.querySelector('[data-c]').onclick=()=>{cancelled=true;try{worker&&worker.terminate()}catch(e){}cl()}});
+  const st=t=>{const e=document.getElementById('ocs');if(e)e.textContent=t},bar=v=>{const e=document.getElementById('ocb');if(e)e.style.width=Math.round(v*100)+'%'};
+  try{
+    await loadTess();if(cancelled)return;
+    let page=0;
+    worker=await Tesseract.createWorker('jpn',1,{logger:m=>{if(m.status==='recognizing text'){st(`文字を読み取っています（${page+1}/${files.length}枚）`);bar((page+m.progress)/files.length)}else if(/load|initializ/i.test(m.status)){st('日本語データを準備しています…');}}});
+    const pages=[];
+    for(page=0;page<files.length;page++){if(cancelled)return;const c=await prepImage(files[page]);const{data}=await worker.recognize(c);pages.push(ocrClean(data.text))}
+    await worker.terminate();worker=null;if(cancelled)return;
+    bar(1);close();applyParsed(parseRecipe(joinPages(pages)));
+  }catch(e){console.error(e);if(!cancelled){close();toast('読み込めませんでした（電波を確認してください）')}}
+}
+const UNORM={かけ:'片',切:'切れ',mL:'ml',ML:'ml',CC:'cc',l:'L',リットル:'L',さじ:'大さじ'};
+function applyParsed(R){
+  const d=V.d,got=[];
+  if(R.name){d.name=R.name;got.push('料理名')}
+  if(R.serv){d.serv=R.serv;got.push('人数')}
+  if(R.time){d.time=R.time;d.tu=R.tu;got.push('時間')}
+  if(R.ings.length){d.ings=R.ings.map(x=>{let u=UNORM[x.unit]||x.unit;const g=findIng(x.name);if(!u)u=g?g.unit:(x.qty?'個':'適量');return{sym:x.sym||'・',name:x.name,qty:x.qty,unit:u}});got.push(`材料${R.ings.length}件`)}
+  if(R.steps.length){const syms={};R.ings.forEach(x=>{});let steps=R.steps;if(R.ings.some(x=>x.sym==='○'))steps=steps.map(t=>t.replace(/(^|[^A-Za-z])[AＡⒶ](?![A-Za-z])/g,'$1○').replace(/(^|[^A-Za-z])[BＢⒷ](?![A-Za-z])/g,'$1△'));d.steps=steps;d.ills=steps.map(()=>'');got.push(`作り方${steps.length}件`)}
+  if(R.memo){d.memo=R.memo;got.push('メモ')}
+  V.sg=null;const y=scrollY;vEdit();scrollTo(0,y);
+  toast(got.length?'読み込みました：'+got.join('・'):'レシピとして読み取れる内容がありませんでした');
+}
+
 /* ---------- レシピ入力 ---------- */
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
 function vEdit(){
   const d=V.d,c=S.settings.cats,l1=c.find(x=>x.id===d.cat[0]),l2=l1&&l1.ch.find(x=>x.id===d.cat[1]);
   const sel=(i,list,ph)=>`<select data-f="ecat" data-i="${i}" ${list&&list.length?'':'disabled'}><option value="">${ph}</option>${(list||[]).map(x=>`<option value="${x.id}" ${d.cat[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
-  app.innerHTML=`<div class="top"><button data-act="back">キャンセル</button>${V.isNew?'':'<button class="del" data-act="rdel">削除</button>'}</div>
+  app.innerHTML=`<div class="top"><button data-act="back">キャンセル</button><label class="ocrb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 8"/></svg>画像から読み込む<input type="file" accept="image/*" multiple id="ocrf" style="display:none"></label>${V.isNew?'<span style="width:40px"></span>':'<button class="del" data-act="rdel">削除</button>'}</div>
   <div class="eye">${V.isNew?'NEW RECIPE':'EDIT RECIPE'}</div>
   <input class="title-in" data-f="name" value="${esc(d.name)}" placeholder="料理名" style="margin-top:4px">
   <div class="lbl"><span>項目</span><button data-act="settings" data-t="cat">項目を設定 ›</button></div>
@@ -544,6 +648,7 @@ function vEdit(){
   <div class="lbl"><span>メモ</span></div><textarea data-f="memo" rows="3" placeholder="コツ・アレンジなど">${esc(d.memo||'')}</textarea>
   <div class="bar"><button class="btn" data-act="rsave">保存する</button></div>`;
   eIngs();eSteps();
+  document.getElementById('ocrf').addEventListener('change',e=>{const f=e.target.files;if(f&&f.length)importImages(f);e.target.value=''});
   document.getElementById('pf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{d.photo=await shrink(f);const y=scrollY;vEdit();scrollTo(0,y)}catch(_){toast('写真を読み込めませんでした')}});
 }
 function eIngs(){
