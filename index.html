@@ -121,14 +121,15 @@ h2 .rt{color:var(--mute);font-weight:400}
 .kbox{background:var(--orgs);border-radius:14px;padding:7px 14px;margin-top:10px;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
 .kbox b{font-size:20px;color:var(--org);font-weight:700;line-height:1.3}
 .kbox .s{font-size:11px;color:var(--mute);flex:1 1 200px;text-align:right}
-.irow{display:grid;grid-template-columns:40px minmax(0,1fr) 54px 80px 26px;gap:6px;align-items:center;margin-top:10px}
+.irow{display:grid;grid-template-columns:40px minmax(0,1fr) 54px 80px 26px;gap:6px;align-items:center;margin-top:6px}
 .irow input,.irow select{padding:10px 8px;border-radius:12px;font-size:16px}
 .irow select{padding-right:22px;background-position:right 7px center}
 .irow .iqty{text-align:center}
 .symb{height:44px;border:1.5px solid var(--line);border-radius:12px;color:var(--org);font-size:16px}
 .symb .d{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--mute)}
 .x{color:#cdbfc3;font-size:20px;height:44px}
-.hint{grid-column:2/-1;font-size:11.5px;color:var(--org);margin-top:-3px;text-align:left}
+.hint{grid-column:2/-1;font-size:11px;color:var(--org);margin-top:-3px;text-align:left}
+.hint:empty{display:none}
 .hint.warn{color:var(--pink);text-decoration:underline dotted}
 .hint.gray{color:var(--mute)}
 .sug{grid-column:2/-1;border:1.5px solid var(--pink);border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 6px 16px -8px rgba(227,135,159,.5)}
@@ -197,7 +198,8 @@ h2 .rt{color:var(--mute);font-weight:400}
 .sheet .row{display:flex;gap:10px;margin-top:14px}
 .sheet .row .btn{min-height:48px;font-size:15px}
 .plist{max-height:50vh;overflow:auto;margin-top:10px}
-.plist button{display:flex;justify-content:space-between;width:100%;padding:11px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14.5px}
+.plist button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14.5px}
+.plist button .mute{white-space:nowrap}
 .symgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 .symgrid button{height:46px;border:1.5px solid var(--line);border-radius:12px;font-size:18px;color:var(--org)}
 .prev{max-height:58vh;overflow:auto;border:1.5px solid var(--line);border-radius:14px}
@@ -218,55 +220,69 @@ const AGES=['18〜29歳','30〜49歳','50〜64歳','65〜74歳','75歳以上'];
 const EN={F:[[1700,2000,2300],[1750,2050,2350],[1650,1950,2250],[1550,1850,2100],[1450,1750,1750]],M:[[2250,2600,3000],[2350,2750,3150],[2250,2650,3000],[2100,2350,2650],[1850,2250,2250]]};
 const FF='Meiryo,"メイリオ","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
 
-/* ---------- 作り方のイラスト ---------- */
-const IO='#cf8597',P1='#fde6ec',P2='#f6b6c5',R1='#fde4d0',R2='#f5b184',R3='#ee935d',WH='#fff';
-const SV=b=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="${IO}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
-const fl=(x,y,s)=>`<path d="M${x} ${y-s*1.7}C${x+s} ${y-s*.8} ${x+s} ${y-s*.1} ${x} ${y}C${x-s} ${y-s*.1} ${x-s} ${y-s*.8} ${x} ${y-s*1.7}Z" fill="${R2}" stroke="${R3}" stroke-width="1.3"/><path d="M${x} ${y-s*.75}C${x+s*.45} ${y-s*.4} ${x+s*.45} ${y-s*.08} ${x} ${y-s*.08}C${x-s*.45} ${y-s*.08} ${x-s*.45} ${y-s*.4} ${x} ${y-s*.75}Z" fill="#fff4ea" stroke="none"/>`;
-const flames=(n,cx=30,y=61)=>`<path d="M${cx-17} ${y+.5}h34" stroke="${P2}"/>`+({1:[[cx,3.6]],2:[[cx-7,4.6],[cx+7,4.6]],3:[[cx-11,5.4],[cx,6.8],[cx+11,5.4]]}[n]).map(([x,s])=>fl(x,y,s)).join('');
-const steamL=(xs,y=20)=>xs.map(x=>`<path d="M${x} ${y}c-2.5-3 2.5-4.5 0-8" stroke="${P2}"/>`).join('');
-const panB=`<path d="M7 33h40l-2.6 7.6a4 4 0 0 1-3.8 2.7H13.4a4 4 0 0 1-3.8-2.7z" fill="${WH}"/><path d="M47 35.5h12" stroke-width="4.4"/><path d="M48 35.5h10" stroke="${P2}" stroke-width="1.6"/>`;
-const bakeF=`<ellipse cx="20" cy="31.5" rx="8" ry="3.4" fill="${WH}"/><circle cx="20" cy="31" r="2.6" fill="${R2}" stroke="${R3}" stroke-width="1.2"/><rect x="30" y="28" width="11" height="5.5" rx="2.7" fill="${R2}" stroke="${R3}" stroke-width="1.2"/>`+steamL([20,30,38],23);
-const fryF=`<rect x="13" y="29" width="5" height="4" rx="1" fill="${R2}" stroke="none"/><circle cx="23" cy="30.5" r="2.4" fill="${P2}" stroke="none"/><rect x="28" y="28.5" width="6" height="3.6" rx="1.2" fill="${R2}" stroke="none" transform="rotate(-15 31 30)"/><circle cx="39" cy="31" r="2" fill="${P2}" stroke="none"/><path d="M15 23l-2-3M24 22v-4M33 23l2-3" stroke="${P2}"/><path d="M50 8l-9 18"/><path d="M38.3 23.6l5.2 2.6-2.7 5.4-5.2-2.6z" fill="${P1}"/>`;
-const potB=`<path d="M14 24h36v15a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="${WH}"/><path d="M14 27.5H8.5M50 27.5h5.5" stroke-width="3.2"/>`;
-const boilF=`<path d="M16.5 29c4 2.2 7.5-2 11.5 0s7.5 2.2 11.5 0 6-1.3 8 0" stroke="${P2}"/><circle cx="23" cy="20" r="2.4" fill="${P1}"/><circle cx="31" cy="16" r="3" fill="${P1}"/><circle cx="40" cy="20.5" r="2" fill="${P1}"/>`+steamL([26,36],11);
-const lidF=`<path d="M11 24a21 8 0 0 1 42 0z" fill="${P1}"/><path d="M28.5 16h7" stroke-width="3.2"/>`+steamL([18,46],14);
-const board=`<rect x="5" y="46" width="54" height="11" rx="4" fill="${R1}"/><circle cx="53" cy="51.5" r="1.4"/>`;
-const knife=`<path d="M12 24h31v-7c-11 0-24 2-31 7z" fill="${WH}"/><rect x="43" y="17.6" width="15" height="6.2" rx="3.1" fill="${P2}"/>`;
-const cutP={
- cut:`<path d="M10 42.5l29-6.2c3.2-.7 4.2 3.6 1.3 4.8L11.2 46c-2.2.6-3.4-3-1.2-3.5z" fill="${R2}" stroke="${R3}"/><path d="M42 37.5l6-4M42.4 39.2h7.4M41.6 41l5.5 3" stroke="${P2}" stroke-width="2.2"/>`,
- mince:[[12,40],[17,43],[22,39],[26,43],[31,40],[35,44],[40,40],[44,43],[49,40],[20,44],[29,37.5],[38,37.5],[46,37.5]].map(([x,y])=>`<rect x="${x}" y="${y}" width="3.2" height="3.2" rx=".8" fill="${R2}" stroke="${R3}" stroke-width="1"/>`).join(''),
- julienne:[0,1,2,3,4,5].map(i=>`<path d="M${11+i*2} ${44.5-i*1.4}l${26} ${-3}" stroke="${R3}" stroke-width="1.6"/>`).join(''),
- ring:[14,25,36,47].map(x=>`<circle cx="${x}" cy="40.5" r="4.8" fill="${R2}" stroke="${R3}" stroke-width="1.3"/><circle cx="${x}" cy="40.5" r="1.8" fill="${R1}" stroke="none"/>`).join(''),
- half:[15,27,39,51].map(x=>`<path d="M${x-5} 45a5 5 0 0 1 10 0z" fill="${R2}" stroke="${R3}" stroke-width="1.3"/>`).join(''),
- ginkgo:[13,24,35,46].map(x=>`<path d="M${x} 45v-6.5a6.5 6.5 0 0 1 6.5 6.5z" fill="${R2}" stroke="${R3}" stroke-width="1.3"/>`).join(''),
- ran:[[12,45,'l6-8l5 6z'],[24,45,'l4-7.5l7 3.5z'],[37,45,'l7-6l3 6z'],[48,44,'l3-7l6 5z']].map(([x,y,d])=>`<path d="M${x} ${y}${d}" fill="${R2}" stroke="${R3}" stroke-width="1.3"/>`).join(''),
- wedge:[13,25,37,49].map(x=>`<path d="M${x-4} 45a8.5 8.5 0 0 1 8.5-8.5a4.5 8.5 0 0 0-8.5 8.5z" fill="${P2}" stroke="${IO}" stroke-width="1.3"/>`).join(''),
- slice:[12,19,26,33,40].map(x=>`<ellipse cx="${x+6}" cy="41" rx="7.5" ry="3.4" fill="${R1}" stroke="${R3}" stroke-width="1.2" transform="rotate(-12 ${x+6} 41)"/>`).join(''),
- dice:[[11,38],[23,39],[35,38],[46,39]].map(([x,y])=>`<path d="M${x} ${y+2.5}h7v6h-7z" fill="${R2}" stroke="${R3}" stroke-width="1.2"/><path d="M${x} ${y+2.5}l2.5-2.5h7l-2.5 2.5z" fill="${R1}" stroke="${R3}" stroke-width="1.2"/><path d="M${x+7} ${y+2.5}l2.5-2.5v6l-2.5 2.5z" fill="${R2}" stroke="${R3}" stroke-width="1.2"/>`).join(''),
- zaku:[[9,45,'c0-7 9-9 12-4c2-4 7-2 7 4z'],[30,45,'c1-6 8-8 11-3c3-3 8-1 7 3z']].map(([x,y,d])=>`<path d="M${x} ${y}${d}" fill="#fdf3f6"/><path d="M${x+6} ${y-1}l2-4M${x+15} ${y-1}l1-4" stroke="${P2}"/>`).join('')
+/* ---------- 作り方のイラスト（やさしいパステル・少しリアル寄り） ---------- */
+const OL='#b8707e';
+const G=(p,id,a,b,v)=>`<linearGradient id="${p}${id}" x1="0" y1="0" x2="${v?0:1}" y2="${v?1:0}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const DEFS=p=>`<defs>${G(p,'bl','#ffffff','#e4dce0',1)}${G(p,'wd','#fae6cf','#f2cfa6',1)}${G(p,'ca','#fcc28f','#ef8746',1)}${G(p,'cs','#f39a5c','#e2763a',1)}${G(p,'hd','#f2c3a2','#d99a76',1)}${G(p,'pb','#ffffff','#f5d3dc',1)}${G(p,'pi','#f7ecef','#e8d5db',1)}${G(p,'po','#fffafb','#f6cdd7',1)}${G(p,'fl','#fff1d6','#f59a63',1)}${G(p,'lf','#d9ebc4','#a6c98b',1)}${G(p,'tm','#ffaaa0','#ec6d66',1)}${G(p,'oi','#ffeab8','#f6c36d',1)}${G(p,'ka','#f7c483','#d98a45',1)}${G(p,'bm','#f9e3c2','#e8c08e',1)}${G(p,'wt','#ffffff','#fbe6ec',1)}</defs>`;
+const SVG=(k,b)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="${OL}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${DEFS('i'+k)}${b('i'+k)}</svg>`;
+const shadow=(cx,cy,rx)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="3.6" fill="#f6e7eb" stroke="none"/>`;
+/* まな板と包丁 */
+const BOARD=p=>shadow(48,88,40)+`<rect x="7" y="70" width="82" height="13" rx="6" fill="#e9bf93"/><rect x="7" y="62" width="82" height="17" rx="7" fill="url(#${p}wd)"/><path d="M16 69c10-2.5 20-2.5 30 0s20 2.5 30 0M22 74c8-1.6 16-1.6 24 0" stroke="#ebc49c" stroke-width="1.2"/><circle cx="81" cy="70.5" r="2.4" fill="#fff"/>`;
+const KNIFE=p=>`<g transform="rotate(-9 48 26)"><path d="M58 17H26c-8 0-14 4-17 11 14 3.4 32 4.2 49 3.6z" fill="url(#${p}bl)"/><path d="M12 27.4c14 2.6 30 3.4 45 2.9" stroke="#fff" stroke-width="1.4"/><path d="M27 21.5h22" stroke="#fff" stroke-width="2" opacity=".9"/><rect x="57.5" y="16" width="5" height="17" rx="2" fill="#e5dde1"/><path d="M62.5 18.5h22a6 6 0 0 1 6 6v1a6 6 0 0 1-6 6h-22z" fill="url(#${p}hd)"/><path d="M65 21h18" stroke="#f6d6bf" stroke-width="1.6"/><circle cx="69" cy="25" r="1.6" fill="#fff6ef"/><circle cx="76" cy="25" r="1.6" fill="#fff6ef"/><circle cx="83" cy="25" r="1.6" fill="#fff6ef"/></g>`;
+/* 人参（丸ごと・切れ端） */
+const LEAVES=(x,y)=>`<path d="M${x} ${y}c5-7 11-10 16-9-4 4-9 7-16 10z" fill="#cfe5b9"/><path d="M${x} ${y+1.5}c7-2 13-1 17 3-5 .8-11 0-17-2z" fill="#b9d79f"/><path d="M${x-1} ${y}c3-7 4-12 7-15 .5 6-1.8 11-6 15.6z" fill="#c4dfaa"/>`;
+const CARROT=p=>`<path d="M13 66c16-4.6 34-7 51-7.4 4.4-.1 6.3 3 6.3 5.6 0 2.8-2 5.6-6.3 5.6-17-.2-35-1.6-51-3.8z" fill="url(#${p}ca)"/><path d="M28 62.6c1 1.6 1 3.4 0 5M40 61.2c1.2 2 1.2 4.2 0 6.2M52 60.4c1.2 2.2 1.2 4.8 0 7" stroke="#e07a3c" stroke-width="1.1"/><path d="M22 64.4c14-2.8 28-4 40-4.3" stroke="#ffe0c6" stroke-width="1.6"/>`+LEAVES(70,62);
+const STUB=p=>`<path d="M70 58.5c4-.3 7 2 7 5.6s-3 5.9-7 5.6c-2 0-2.6-2.6-2.6-5.6s.6-5.5 2.6-5.6z" fill="url(#${p}ca)"/><ellipse cx="68.6" cy="64.1" rx="2.2" ry="5.4" fill="#fbc996" stroke="#e07a3c" stroke-width="1"/>`+LEAVES(77,62);
+const CUBE=(x,y,s,p)=>`<path d="M${x} ${y}h${s}v${s}h-${s}z" fill="url(#${p}cs)" stroke="#d26a33" stroke-width=".8"/><path d="M${x} ${y}l${s*.35}-${s*.35}h${s}l-${s*.35} ${s*.35}z" fill="#fcc896" stroke="#d26a33" stroke-width=".8"/><path d="M${x+s} ${y}l${s*.35}-${s*.35}v${s}l-${s*.35} ${s*.35}z" fill="#e8823f" stroke="#d26a33" stroke-width=".8"/>`;
+const CUTS={
+ cut:p=>CARROT(p),
+ mince:p=>{const pts=[[22,64],[27,64.5],[32,64],[37,64.5],[42,64],[47,64.5],[52,64],[25,60.5],[30,60],[35,60.5],[40,60],[45,60.5],[49,60],[29,56.5],[34,56],[39,56.5],[44,56],[36,52.5],[41,52.8],[16,65],[57,64.6],[20,61.5]];return pts.map(([x,y])=>CUBE(x,y,3.2,p)).join('')+STUB(p)},
+ julienne:p=>[0,1,2,3,4,5,6,7].map(i=>{const y=66-i*1.5,x=14+i*1.2;return`<path d="M${x} ${y}l${42-i*.6} ${-4.5+i*.25}" stroke="#d8692f" stroke-width="3.6"/><path d="M${x} ${y}l${42-i*.6} ${-4.5+i*.25}" stroke="url(#${p}ca)" stroke-width="2.2"/><path d="M${x+3} ${y-.6}l${30-i*.6} ${-3.2+i*.2}" stroke="#ffd9bc" stroke-width=".7"/>`}).join('')+STUB(p),
+ ring:p=>[[17,63],[30,62],[43,63],[56,62]].map(([x,y])=>`<ellipse cx="${x+1.6}" cy="${y+.6}" rx="6.6" ry="7" fill="#e07a3c"/><circle cx="${x}" cy="${y}" r="6.6" fill="url(#${p}ca)"/><circle cx="${x}" cy="${y}" r="3" fill="#fcc996" stroke="#ef9152" stroke-width=".8"/><path d="M${x-3.6} ${y-3.4}a5 5 0 0 1 3.4-1.8" stroke="#fff" stroke-width="1.2"/>`).join('')+STUB(p),
+ half:p=>[[16,67],[29,67],[42,67],[55,67]].map(([x,y])=>`<path d="M${x-7} ${y}a7 7 0 0 1 14 0z" fill="url(#${p}ca)"/><path d="M${x-7} ${y}h14v2.4h-14z" fill="#e07a3c"/><path d="M${x-3} ${y}a3 3 0 0 1 6 0" fill="#fcc996" stroke="#ef9152" stroke-width=".8"/>`).join('')+STUB(p),
+ ginkgo:p=>[[14,67],[27,67],[40,67],[53,67]].map(([x,y])=>`<path d="M${x} ${y}v-8.5a8.5 8.5 0 0 1 8.5 8.5z" fill="url(#${p}ca)"/><path d="M${x} ${y}h8.5v2.2h-8.5z" fill="#e07a3c"/><path d="M${x} ${y-3.2}a3.2 3.2 0 0 1 3.2 3.2" stroke="#ef9152" stroke-width=".9"/>`).join('')+STUB(p),
+ ran:p=>[[14,68,'l5-10 9 3-2 7z','l9 3 2-6-2 3z'],[30,68,'l4-11 10 4-3 7z','l10 4 1-7-1 3z'],[47,68,'l6-9 8 5-3 4z','l8 5 2-5-2 0z']].map(([x,y,a,b])=>`<path d="M${x} ${y}${a}" fill="url(#${p}ca)"/><path d="M${x+5} ${y-10}${b}" fill="#e07a3c" stroke-width="1.2"/>`).join('')+STUB(p),
+ wedge:p=>[[18,68,-14],[32,67,-4],[46,68,8]].map(([x,y,r])=>`<g transform="rotate(${r} ${x} ${y})"><path d="M${x-9} ${y}a9 9 0 0 1 18 0z" fill="url(#${p}tm)"/><path d="M${x-6.4} ${y}a6.4 6.4 0 0 1 12.8 0z" fill="#ffc4bd" stroke="#f08a83" stroke-width=".9"/><ellipse cx="${x-2.8}" cy="${y-2.4}" rx="1" ry="1.6" fill="#fff0c2" stroke="none"/><ellipse cx="${x+2.8}" cy="${y-2.4}" rx="1" ry="1.6" fill="#fff0c2" stroke="none"/><ellipse cx="${x}" cy="${y-4.2}" rx="1" ry="1.5" fill="#fff0c2" stroke="none"/></g>`).join('')+`<path d="M58 60c4-4 10-4 13 0-2 .8-4 1-6.5 1s-4.5-.2-6.5-1z" fill="#cfe5b9"/><circle cx="64.5" cy="63.6" r="6" fill="url(#${p}tm)"/>`,
+ slice:p=>[14,21,28,35,42].map((x,i)=>`<ellipse cx="${x+8}" cy="${64-i*.4}" rx="8.2" ry="4.4" fill="#e07a3c" transform="rotate(-14 ${x+8} ${64-i*.4})"/><ellipse cx="${x+7.4}" cy="${63-i*.4}" rx="8.2" ry="4.4" fill="url(#${p}ca)" transform="rotate(-14 ${x+7.4} ${63-i*.4})"/><ellipse cx="${x+7.4}" cy="${63-i*.4}" rx="3.4" ry="1.8" fill="#fcc996" stroke="none" transform="rotate(-14 ${x+7.4} ${63-i*.4})"/>`).join('')+STUB(p),
+ dice:p=>[[13,60,9],[26,61,9],[39,60,9],[52,61,9],[21,52,8],[34,52,8]].map(([x,y,s])=>CUBE(x,y,s,p)).join('')+STUB(p),
+ zaku:p=>[[12,67],[33,67],[52,67]].map(([x,y])=>`<path d="M${x} ${y}c-1-6 3-11 8-10 2-4 8-4 10 0 4-1 6 5 3 10z" fill="#f2f6dc"/><path d="M${x+3} ${y}c3-3 5-6 6-10M${x+9} ${y-1}c2-2 6-3 9-4M${x+12} ${y-4}l2 4" stroke="#cfe0a9" stroke-width="1.3"/>`).join('')
 };
-const ILLS={
- cut:SV(board+knife+cutP.cut),mince:SV(board+knife+cutP.mince),julienne:SV(board+knife+cutP.julienne),ring:SV(board+knife+cutP.ring),half:SV(board+knife+cutP.half),ginkgo:SV(board+knife+cutP.ginkgo),ran:SV(board+knife+cutP.ran),wedge:SV(board+knife+cutP.wedge),slice:SV(board+knife+cutP.slice),dice:SV(board+knife+cutP.dice),zaku:SV(board+knife+cutP.zaku),
- bake1:SV(panB+bakeF+flames(1)),bake2:SV(panB+bakeF+flames(2)),bake3:SV(panB+bakeF+flames(3)),
- fry1:SV(panB+fryF+flames(1)),fry2:SV(panB+fryF+flames(2)),fry3:SV(panB+fryF+flames(3)),
- boil:SV(potB+boilF+flames(3,32)),
- stew1:SV(potB+lidF+flames(1,32)),stew2:SV(potB+lidF+flames(2,32)),stew3:SV(potB+lidF+flames(3,32)),
- steam:SV(`<path d="M14 34h36v9a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5z" fill="${WH}"/><rect x="12" y="21" width="40" height="13" rx="3" fill="${R1}"/><path d="M12 27.5h40" stroke="${R2}"/><path d="M11 21a21 7.5 0 0 1 42 0z" fill="${P1}"/><path d="M29 13.5h6" stroke-width="3"/>`+steamL([18,46],12)+flames(2,32,61)),
- deep:SV(`<path d="M8.6 30h46.8v9a8 8 0 0 1-8 8H16.6a8 8 0 0 1-8-8z" fill="${R1}" stroke="none"/><path d="M8 26h48v13a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z"/><path d="M8 30h48" stroke="${R2}"/><ellipse cx="22" cy="30" rx="6.5" ry="3.6" fill="${R2}" stroke="${R3}" stroke-width="1.3"/><ellipse cx="39" cy="31" rx="5.5" ry="3.2" fill="${R2}" stroke="${R3}" stroke-width="1.3"/><circle cx="30" cy="25" r="1.4" fill="${WH}"/><circle cx="47" cy="25.5" r="1.6" fill="${WH}"/><circle cx="16" cy="24.5" r="1.2" fill="${WH}"/>`+flames(2,32,61)),
- mix:SV(`<path d="M8 34h48a24 17 0 0 1-48 0z" fill="${WH}"/><ellipse cx="32" cy="34" rx="22" ry="3" fill="${R1}" stroke="none"/><path d="M8 34h48"/><path d="M51 6l-8 15" stroke-width="3"/><path d="M43 21c-7 3-11 10-6 13 5 2 10-5 8-12M43 21c-3 5-4 11-1 13"/>`),
- soak:SV(`<path d="M8 30h48a24 18 0 0 1-48 0z" fill="${WH}"/><path d="M11 36c4 2 8-2 12 0s8 2 12 0 8-2 12 0 4 1 6 0" stroke="${P2}"/><ellipse cx="26" cy="32" rx="6" ry="2.4" fill="${R1}" stroke="${R3}" stroke-width="1.2"/><ellipse cx="38" cy="33" rx="5" ry="2.2" fill="${R1}" stroke="${R3}" stroke-width="1.2"/><path d="M44 10c3 4 3 7 0 7s-3-3 0-7zM34 6c2 3 2 5 0 5s-2-2 0-5z" fill="${P1}"/>`),
- marinate:SV(`<rect x="13" y="12" width="38" height="42" rx="6" fill="${P1}"/><path d="M13 20h38" stroke-width="2.4"/><ellipse cx="25" cy="38" rx="6" ry="4" fill="${R2}" stroke="${R3}" stroke-width="1.3"/><ellipse cx="38" cy="41" rx="6" ry="4" fill="${R2}" stroke="${R3}" stroke-width="1.3"/><path d="M19 30c4 2 8-2 12 0s8 2 13 0" stroke="${P2}"/>`),
- micro:SV(`<rect x="5" y="14" width="54" height="36" rx="6" fill="${WH}"/><rect x="10" y="19" width="34" height="26" rx="3" fill="${P1}"/><path d="M16 29c3-2.5 5 2.5 8 0s5 2.5 8 0 4 2 6 0M16 36c3-2.5 5 2.5 8 0s5 2.5 8 0 4 2 6 0" stroke="${R2}"/><circle cx="51.5" cy="24" r="2.5"/><circle cx="51.5" cy="32" r="2.5"/><path d="M48.5 41h6"/><path d="M12 50v3M52 50v3"/>`),
- oven:SV(`<rect x="8" y="9" width="48" height="46" rx="6" fill="${WH}"/><path d="M8 19h48"/><circle cx="15" cy="14" r="2"/><circle cx="22" cy="14" r="2"/><rect x="14" y="25" width="36" height="24" rx="3" fill="${R1}"/><path d="M18 30h28M18 44h28" stroke="${R3}" stroke-dasharray="3 3"/><ellipse cx="32" cy="38" rx="9" ry="3.5" fill="${R2}" stroke="${R3}" stroke-width="1.3"/>`),
- rice:SV(`<rect x="10" y="28" width="44" height="24" rx="9" fill="${WH}"/><path d="M10 31a22 11 0 0 1 44 0z" fill="${P1}"/><rect x="26" y="38" width="12" height="6" rx="3" fill="${R2}" stroke="${R3}" stroke-width="1.3"/><path d="M15 52v3M49 52v3"/>`+steamL([27,37],17)),
- chill:SV(`<rect x="16" y="5" width="32" height="54" rx="5" fill="${WH}"/><path d="M16 25h32"/><path d="M22 12v7M22 31v9" stroke-width="2.6"/><g stroke="${P2}" stroke-width="2"><path d="M36 37v14M29.5 40.5l13 7M29.5 47.5l13-7"/></g>`),
- rest:SV(`<path d="M26 8h12M32 8v5" stroke-width="3"/><circle cx="32" cy="35" r="20" fill="${WH}"/><circle cx="32" cy="35" r="15" fill="${P1}" stroke="none"/><path d="M32 25v10l7 5"/><circle cx="32" cy="35" r="1.6" fill="${IO}"/>`),
- plate:SV(`<ellipse cx="32" cy="44" rx="27" ry="9" fill="${WH}"/><ellipse cx="32" cy="43" rx="18" ry="5" fill="${P1}" stroke="none"/><path d="M19 42c0-10 26-10 26 0z" fill="${R2}" stroke="${R3}"/><path d="M28 34.5c2-1.5 5-1.5 7 0" stroke="${WH}"/><path d="M52 13v8M48 17h8" stroke="${R2}"/><path d="M13 19v5M10.5 21.5h5" stroke="${P2}"/>`)
+/* コンロの火 */
+const FLAME=(x,y,s,p)=>{const T=(X,Y,S)=>`M${X} ${Y-S*2}C${X+S*1.1} ${Y-S*1.1} ${X+S*1.1} ${Y} ${X} ${Y}C${X-S*1.1} ${Y} ${X-S*1.1} ${Y-S*1.1} ${X} ${Y-S*2}Z`;return`<path d="${T(x,y,s)}" fill="url(#${p}fl)" stroke="#ee8a55" stroke-width="1.2"/><path d="${T(x,y-.6,s*.45)}" fill="#fff6e2" stroke="none"/>`};
+const STOVE=(n,p,cx=46)=>`<ellipse cx="${cx}" cy="91" rx="24" ry="3.4" fill="#f1e4e8" stroke="none"/><path d="M${cx-18} 89h36" stroke="#d7b7c0" stroke-width="2.4"/>`+({1:[[cx,4]],2:[[cx-7,4.6],[cx+7,4.6]],3:[[cx-12,5],[cx,6.4],[cx+12,5]]}[n]).map(([x,s])=>FLAME(x,88,s,p)).join('');
+const STEAM=(xs,y)=>xs.map(x=>`<path d="M${x} ${y}c-3-3 3-5.5 0-9s3-5 0-8" stroke="#f3b9c7" stroke-width="1.8"/>`).join('');
+/* フライパン */
+const PAN=p=>`<path d="M74 53l16-8" stroke="#c9bcc1" stroke-width="3.4"/><path d="M80 50.3l11.5-5.8a3.4 3.4 0 0 1 3 6l-11.5 5.8z" fill="url(#${p}hd)"/><path d="M14 54c1 10 5 18 12 20h40c7-2 11-10 12-20" fill="url(#${p}pb)"/><ellipse cx="46" cy="54" rx="32" ry="10" fill="url(#${p}pb)"/><ellipse cx="46" cy="54.5" rx="28" ry="7.6" fill="url(#${p}pi)"/><path d="M20 52a28 7.6 0 0 1 16-5.2" stroke="#fff" stroke-width="1.6"/>`;
+const EGG=p=>`<path d="M23 55c-2-4 3-7 7-6 3-3 10-2 11 2 4 1 4 6 0 7-2 3-9 3-12 1-4 1-7-1-6-4z" fill="#fff"/><circle cx="31" cy="53.6" r="4.4" fill="#ffc55e" stroke="#eda23f" stroke-width="1.2"/><circle cx="29.6" cy="52.2" r="1.2" fill="#fff" stroke="none"/><g transform="rotate(-12 58 54)"><rect x="49" y="50.5" width="19" height="7" rx="3.5" fill="#f2967f" stroke="#d7735f"/><path d="M53 51.5l-1.6 5M58 51.5l-1.6 5M63 51.5l-1.6 5" stroke="#d7735f" stroke-width="1.1"/></g>`;
+const STIR=p=>`<circle cx="30" cy="54" r="3.2" fill="url(#${p}ca)" stroke="#e07a3c" stroke-width="1"/><circle cx="54" cy="56" r="3" fill="url(#${p}ca)" stroke="#e07a3c" stroke-width="1"/><path d="M38 56c2-3 6-3 8 0" stroke="#9fc488" stroke-width="2.6"/><path d="M22 57c2-2.6 5-2.6 7 0" stroke="#9fc488" stroke-width="2.6"/><path d="M44 51c3 1.6 6 1.6 8 0" stroke="#f3e6c9" stroke-width="2.6"/><circle cx="35" cy="41" r="2.2" fill="url(#${p}ca)" stroke="#e07a3c" stroke-width=".9"/><path d="M47 38c2-2 4-2 5.6 0" stroke="#9fc488" stroke-width="2.2"/><path d="M28 39l-2-3M41 35v-3M56 39l2-3" stroke="#f3b9c7"/><path d="M84 12L60 44" stroke-width="3.6"/><path d="M84 12L60 44" stroke="#f2c3a2" stroke-width="2"/><path d="M57.5 41.5l7 5.2-6 8-8-5.6z" fill="url(#${p}hd)"/>`;
+/* 鍋 */
+const POT=p=>`<path d="M18 49H10a3.5 3.5 0 0 0 0 7h8M74 49h8a3.5 3.5 0 0 1 0 7h-8" fill="url(#${p}po)" stroke-width="1.8"/><path d="M18 44v26c0 6 4 10 10 10h36c6 0 10-4 10-10V44z" fill="url(#${p}po)"/><path d="M23 50v20" stroke="#fff" stroke-width="2.4"/><ellipse cx="46" cy="44" rx="28" ry="6.4" fill="#fff"/>`;
+const WATER=p=>`<ellipse cx="46" cy="45" rx="24.5" ry="4.4" fill="#fdf1f4" stroke="#f3c3cf" stroke-width="1.2"/><circle cx="36" cy="44" r="2.2" fill="#fff"/><circle cx="50" cy="45.5" r="2.6" fill="#fff"/><circle cx="58" cy="43.6" r="1.6" fill="#fff"/><circle cx="40" cy="34" r="2.6" fill="#fff"/><circle cx="52" cy="29" r="2" fill="#fff"/><circle cx="46" cy="22" r="1.6" fill="#fff"/>`+STEAM([30,62],30);
+const LID=p=>`<path d="M17 44c0-10 13-16 29-16s29 6 29 16z" fill="url(#${p}po)"/><path d="M24 40c3-5 9-8 16-9" stroke="#fff" stroke-width="2"/><ellipse cx="46" cy="27" rx="6" ry="3" fill="url(#${p}hd)"/>`+STEAM([30,63],22);
+/* そのほか */
+const BOWL=(p,inner)=>shadow(48,86,34)+`<path d="M12 50h72c0 18-16 33-36 33S12 68 12 50z" fill="url(#${p}wt)"/>${inner||''}<ellipse cx="48" cy="50" rx="36" ry="7.6" fill="none"/><path d="M20 60c3 9 11 16 20 18" stroke="#fff" stroke-width="2.4"/>`;
+const OTHERS={
+ boil:p=>POT(p)+WATER(p)+STOVE(3,p),
+ steam:p=>`<path d="M20 64v10c0 5 4 8 9 8h34c5 0 9-3 9-8V64z" fill="url(#${p}po)"/><rect x="15" y="46" width="62" height="20" rx="6" fill="url(#${p}bm)"/><path d="M15 56h62M24 47v18M34 47v18M44 47v18M54 47v18M64 47v18" stroke="#dfb27c" stroke-width="1"/><path d="M14 47c0-9 14-15 32-15s32 6 32 15z" fill="url(#${p}bm)"/><path d="M22 42c4-4 12-7 22-7M50 35c8 1 16 3 21 7" stroke="#dfb27c" stroke-width="1"/><ellipse cx="46" cy="31.6" rx="5" ry="2.4" fill="#e3b885"/>`+STEAM([24,68],28)+STOVE(2,p),
+ deep:p=>`<path d="M14 44v24c0 7 5 12 12 12h40c7 0 12-5 12-12V44z" fill="url(#${p}po)"/><path d="M15.6 50h60.8v18c0 6-4.6 10.4-10.4 10.4H26c-5.8 0-10.4-4.4-10.4-10.4z" fill="url(#${p}oi)" stroke="none"/><ellipse cx="46" cy="44" rx="32" ry="6.4" fill="#fff"/><ellipse cx="46" cy="45.2" rx="28.6" ry="4.4" fill="url(#${p}oi)" stroke="#eab45f" stroke-width="1"/><path d="M28 46c-2-5 3-8 7-6 2-3 8-2 8 2 3 1 3 5 0 6-3 2-12 2-15-2z" fill="url(#${p}ka)" stroke="#c97a3c"/><path d="M50 47c-1-4 3-6 6-5 2-2 7-1 7 2 3 1 2 5-1 5-3 1-10 1-12-2z" fill="url(#${p}ka)" stroke="#c97a3c"/><circle cx="24" cy="44" r="1.3" fill="#fff"/><circle cx="45" cy="43" r="1.6" fill="#fff"/><circle cx="67" cy="44.6" r="1.2" fill="#fff"/><path d="M78 8L54 42M84 11L58 44" stroke="#d99a76" stroke-width="2.6"/>`+STOVE(2,p),
+ mix:p=>BOWL(p,`<ellipse cx="48" cy="51" rx="33" ry="6" fill="#fff1c9" stroke="none"/><path d="M30 51c6-3 12 3 18 0s12 3 18 0" stroke="#f1d394" stroke-width="1.4"/>`)+`<path d="M74 6L58 34" stroke-width="5"/><path d="M74 6L58 34" stroke="url(#${p}hd)" stroke-width="3.4"/><path d="M58 34c-8 2-16 9-14 15 3 5 13 0 17-9M58 34c-3 6-6 14-2 16 4 1 8-6 6-15M58 34c-6 4-12 12-9 16" stroke="#c9bcc1" stroke-width="1.6"/>`,
+ soak:p=>BOWL(p,`<ellipse cx="48" cy="52" rx="33" ry="6" fill="#fdf1f4" stroke="none"/><path d="M22 58c5 2 9-2 13 0s9 2 13 0 9-2 13 0 6 1 10 0" stroke="#f3c3cf" stroke-width="1.4"/>`)+`<ellipse cx="40" cy="51" rx="7" ry="3" fill="url(#${p}ca)" stroke="#e07a3c" stroke-width="1"/><ellipse cx="56" cy="52" rx="6" ry="2.6" fill="#f3e6c9" stroke="#e3c89a" stroke-width="1"/><path d="M60 16c4 6 4 10 0 10s-4-4 0-10zM46 22c2.6 4 2.6 7 0 7s-2.6-3 0-7zM70 28c2 3 2 5 0 5s-2-2 0-5z" fill="#fde6ec"/>`,
+ marinate:p=>shadow(48,88,30)+`<path d="M20 18h56l-2 62c0 3-2 5-5 5H27c-3 0-5-2-5-5z" fill="#fdf3f6"/><path d="M20 18h56v8H20z" fill="#f6c0cd"/><path d="M20 22h56" stroke="#fff" stroke-width="1.4"/><path d="M24 50c8 3 16-3 24 0s16 3 24 0v28c0 3-2 5-5 5H29c-3 0-5-2-5-5z" fill="#f4c7a6" stroke="none" opacity=".75"/><path d="M30 60c-2-6 4-9 9-7 4-2 9 1 8 6 2 4-3 8-8 6-5 2-10-1-9-5z" fill="#f2a093" stroke="#d7735f"/><path d="M50 66c-1-5 4-8 8-6 4-1 8 2 7 6 1 4-4 6-8 5-4 1-8-1-7-5z" fill="#f2a093" stroke="#d7735f"/><path d="M30 34h22" stroke="#fff" stroke-width="2"/>`,
+ micro:p=>shadow(48,86,40)+`<rect x="8" y="22" width="80" height="58" rx="9" fill="url(#${p}wt)"/><rect x="15" y="29" width="50" height="44" rx="5" fill="#fff"/><rect x="19" y="33" width="42" height="36" rx="3" fill="#f7e9ee"/><path d="M25 62h30" stroke="#e8c7d1" stroke-width="2"/><path d="M30 61c0-8 20-8 20 0z" fill="url(#${p}ca)" stroke="#e07a3c"/><path d="M33 47c-2-3 2-4 0-7M40 45c-2-3 2-4 0-7M47 47c-2-3 2-4 0-7" stroke="#f3b9c7" stroke-width="1.4"/><rect x="70" y="30" width="12" height="7" rx="2" fill="#fff4dc"/><circle cx="76" cy="46" r="3" fill="#f6c0cd"/><circle cx="76" cy="56" r="3" fill="#f6c0cd"/><rect x="71" y="64" width="10" height="5" rx="2.5" fill="url(#${p}hd)"/><path d="M16 80v4M80 80v4" stroke-width="2.4"/>`,
+ oven:p=>shadow(48,88,40)+`<rect x="10" y="16" width="76" height="66" rx="9" fill="url(#${p}wt)"/><path d="M10 30h76" /><circle cx="20" cy="23" r="3" fill="#f6c0cd"/><circle cx="30" cy="23" r="3" fill="#f6c0cd"/><rect x="62" y="20" width="16" height="6" rx="2" fill="#fff4dc"/><rect x="17" y="37" width="62" height="38" rx="5" fill="#ffe1c2"/><path d="M22 43h52M22 69h52" stroke="#f59a63" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M28 64h40l-3 5H31z" fill="#fff" /><path d="M30 64c0-8 36-8 36 0z" fill="#ffd88a" stroke="#e5ad4f"/><circle cx="40" cy="60" r="2" fill="#e5ad4f" stroke="none"/><circle cx="52" cy="58" r="2.2" fill="#e5ad4f" stroke="none"/><path d="M24 34h48" stroke="url(#${p}hd)" stroke-width="3"/>`,
+ rice:p=>shadow(48,88,34)+`<path d="M14 48h68v24c0 8-6 13-14 13H28c-8 0-14-5-14-13z" fill="url(#${p}wt)"/><path d="M12 50c0-12 16-20 36-20s36 8 36 20z" fill="#f8cfd9"/><path d="M22 44c5-6 14-9 24-10" stroke="#fff" stroke-width="2"/><path d="M34 26c0-6 28-6 28 0" stroke-width="3"/><rect x="38" y="60" width="20" height="10" rx="5" fill="#fff4dc"/><circle cx="44" cy="65" r="2" fill="#f59a63" stroke="none"/><circle cx="52" cy="65" r="2" fill="#f6c0cd" stroke="none"/><circle cx="66" cy="38" r="2.6" fill="#fff"/>`+STEAM([66],30),
+ chill:p=>shadow(48,90,26)+`<rect x="24" y="6" width="48" height="82" rx="8" fill="#fde8ee"/><path d="M24 34h48"/><path d="M32 16v10M32 42v14" stroke="#fff" stroke-width="3.4"/><path d="M32 16v10M32 42v14" stroke="${OL}" stroke-width="1.2"/><path d="M58 56c-3-4-9-1-6 4l6 6 6-6c3-5-3-8-6-4z" fill="#f6b6c5"/><g stroke="#fff" stroke-width="1.8"><path d="M56 16v12M50.8 19l10.4 6M50.8 25l10.4-6"/></g>`,
+ rest:p=>shadow(48,88,26)+`<circle cx="48" cy="52" r="30" fill="url(#${p}po)"/><circle cx="48" cy="52" r="23" fill="#fff"/><path d="M48 32v4M48 68v4M28 52h4M64 52h4M34 38l2.6 2.6M59.4 63.4L62 66M62 38l-2.6 2.6M36.6 63.4L34 66" stroke="#e9b9c5" stroke-width="1.6"/><path d="M48 52V39M48 52l9 6" stroke-width="2.4"/><circle cx="48" cy="52" r="2.2" fill="${OL}"/><rect x="42" y="14" width="12" height="7" rx="3" fill="url(#${p}hd)"/><path d="M26 30l-5-5M70 30l5-5" stroke-width="3"/>`,
+ plate:p=>shadow(48,84,40)+`<ellipse cx="48" cy="70" rx="40" ry="12" fill="#fff"/><ellipse cx="48" cy="69" rx="28" ry="7" fill="#fbeef2" stroke="#f0d4dc" stroke-width="1.2"/><path d="M22 66c0-16 12-24 26-24s26 8 26 24c-8 4-44 4-52 0z" fill="#ffe08a" stroke="#e8b548"/><path d="M30 54c4-6 10-9 17-9" stroke="#fff6d4" stroke-width="2.4"/><path d="M48 60c-3-4-9-1-6 4l6 5 6-5c3-5-3-8-6-4z" fill="#f2786f" stroke="#d75e57" stroke-width="1.2"/><path d="M70 64c2-4 6-5 9-3-1 3-5 5-9 3zM72 66c3-1 6 0 8 2-3 1-6 0-8-2z" fill="#b9d79f" stroke="#8fb878" stroke-width="1"/><path d="M80 24v10M75 29h10" stroke="#f5b184" stroke-width="2.2"/><path d="M16 30v6M13 33h6" stroke="#f6b6c5" stroke-width="2"/>`
 };
+const ILLS={};
+Object.keys(CUTS).forEach(k=>ILLS[k]=SVG(k,p=>BOARD(p)+CUTS[k](p)+KNIFE(p)));
+[1,2,3].forEach(n=>{ILLS['bake'+n]=SVG('bake'+n,p=>PAN(p)+EGG(p)+STEAM([32,52],40)+STOVE(n,p));ILLS['fry'+n]=SVG('fry'+n,p=>PAN(p)+STIR(p)+STOVE(n,p));ILLS['stew'+n]=SVG('stew'+n,p=>POT(p)+LID(p)+STOVE(n,p))});
+Object.keys(OTHERS).forEach(k=>ILLS[k]=SVG(k,OTHERS[k]));
 const ILLG=[['切る',[['cut','切る'],['mince','みじん切り'],['julienne','千切り'],['ring','輪切り'],['half','半月切り'],['ginkgo','いちょう切り'],['ran','乱切り'],['wedge','くし切り'],['slice','薄切り'],['dice','角切り'],['zaku','ざく切り']]],
  ['焼く',[['bake1','弱火'],['bake2','中火'],['bake3','強火']]],['炒める',[['fry1','弱火'],['fry2','中火'],['fry3','強火']]],['煮る',[['stew1','弱火'],['stew2','中火'],['stew3','強火']]],
  ['その他',[['boil','ゆでる'],['steam','蒸す'],['deep','揚げる'],['mix','混ぜる'],['soak','水にさらす'],['marinate','漬ける'],['micro','電子レンジ'],['oven','オーブン'],['rice','炊く'],['chill','冷やす'],['rest','置く・待つ'],['plate','盛り付け']]]];
-const illName=k=>{for(const[g,l]of ILLG){const f=l.find(x=>x[0]===k);if(f)return g==='その他'||g==='切る'&&k==='cut'?f[1]:(g==='切る'?f[1]:g+'・'+f[1])}return''};
+const illName=k=>{for(const[g,l]of ILLG){const f=l.find(x=>x[0]===k);if(f)return g==='その他'||g==='切る'?f[1]:g+'・'+f[1]}return''};
 const illImg=k=>new Promise(ok=>{if(!ILLS[k]){ok(null);return}const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ILLS[k])});
 
 /* ---------- helpers ---------- */
@@ -533,9 +549,7 @@ function upd(){
   C.rows.forEach((r,i)=>{const h=document.getElementById('h'+i);if(!h)return;h.className='hint';h.onclick=null;
     if(r.st==='blank')h.textContent='';
     else if(r.st==='unreg'){h.className='hint warn';h.textContent='未登録の材料です（タップして登録）';h.onclick=()=>regIng(V.d.ings[i].name)}
-    else if(r.st==='ok')h.textContent=`${r.g.name}で計算・${Math.round(r.kcal)}kcal`;
-    else if(r.st==='skip'){h.className='hint gray';h.textContent=`${r.g.name}・計算に入れません`}
-    else if(r.st==='noqty'){h.className='hint gray';h.textContent=`${r.g.name}・数量を入れると計算します`}
+    else if(r.st==='ok'||r.st==='skip'||r.st==='noqty')h.textContent='';
     else{h.className='hint warn';h.textContent=`「${V.d.ings[i].unit}」の重さが未設定（タップして設定）`;h.onclick=()=>openIng(r.g)}});
   const m=document.getElementById('emiss');if(m)m.textContent=C.miss?`計算に入っていない材料が${C.miss}つあります`:'';
 }
@@ -559,7 +573,7 @@ function vIng(){
   <div id="wrows">${wl.map(([u,w])=>wrow(u,w)).join('')}</div>
   <button class="addl" data-act="wadd"><span>＋</span>単位の重さを追加（例：1個＝50g）</button>
   <div class="inl" style="margin-top:12px"><span>大さじ1 ＝</span><input id="gtbsp" inputmode="decimal" value="${esc(g.tbsp||'')}" placeholder="15" style="max-width:100px;text-align:right"><span>g（液体や調味料）</span></div>
-  <div class="lbl"><span>栄養</span><span style="display:flex;gap:14px"><button data-act="gweb">ウェブで調べる ›</button><button data-act="pfill">成分表から入れる ›</button></span></div>
+  <div class="lbl"><span>栄養</span><span style="display:flex;gap:14px"><button data-act="gweb">ウェブで検索 ›</button><button data-act="pfill">成分表から入れる ›</button></span></div>
   <div class="inl" style="max-width:320px"><input id="gbamt" inputmode="decimal" value="${esc(g.base.amt)}" style="text-align:right"><select id="gbunit">${['g','ml','個','本','枚'].concat(Object.keys(g.w||{})).filter((v,i,a)=>a.indexOf(v)===i).map(u=>`<option ${u===g.base.unit?'selected':''}>${esc(u)}</option>`).join('')}</select><span>あたり</span></div>
   <div class="ngrid">${NUT.map(([k,l,u])=>nf(k,l,u,g)).join('')}</div>
   <div class="bar"><button class="btn" data-act="gsave">${V.isNew?'登録する':'保存する'}</button></div>`;
@@ -569,6 +583,30 @@ function readIng(){
   g.w={};document.querySelectorAll('.wrow').forEach(r=>{const u=r.querySelector('.wu').value.trim(),w=num(r.querySelector('.wg').value);if(u&&w)g.w[u]=w});
   g.base={amt:num(document.getElementById('gbamt').value)||100,unit:document.getElementById('gbunit').value};
   document.querySelectorAll('[data-n]').forEach(i=>{const v=num(i.value);g.n[i.dataset.n]=v==null?0:v});
+}
+async function offSearch(q){const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+  try{const u='https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=20&fields=product_name,product_name_ja,brands,nutriments';
+    const r=await fetch(u,{signal:c.signal});if(!r.ok)return null;const j=await r.json();
+    return(j.products||[]).map(p=>{const n=p.nutriments||{};let k=n['energy-kcal_100g'];if(k==null&&n.energy_100g!=null)k=n.energy_100g/4.184;if(k==null||isNaN(+k))return null;const nm=String(p.product_name_ja||p.product_name||'').trim();if(!nm)return null;
+      return{name:nm,brand:String(p.brands||'').split(',')[0].trim(),src:'net',n:{kcal:+k||0,p:+n.proteins_100g||0,f:+n.fat_100g||0,c:+n.carbohydrates_100g||0,fib:+n.fiber_100g||0,salt:+n.salt_100g||(+n.sodium_100g||0)*2.54}}}).filter(Boolean).slice(0,12)}
+  catch(e){return null}finally{clearTimeout(t)}}
+function webSearch(){
+  readIng();const g=V.g;if(!g.name){toast('先に材料名を入れてください');return}
+  const amt=g.base.amt||100,unit=g.base.unit||'g',bg=grams(g,amt,unit)||(unit==='g'||unit==='ml'?amt:null);
+  if(!bg){toast(`「1${unit}」の重さを先に入れてください`);return}
+  const f=bg/100,round=v=>Math.round(v*10)/10;
+  const row=(it,i)=>`<button data-w="${i}"><span class="nl">${esc(it.name)}${it.brand?`<span class="small">${esc(it.brand)}</span>`:''}<span class="badge ${it.src==='net'?'me':''}">${it.src==='net'?'ネット':'成分表'}</span></span><span class="mute">${Math.round(it.n.kcal*f)}kcal</span></button>`;
+  const local=suggest(g.name).map(x=>({name:x.name,src:'表',n:x.n,base:x}));let items=[...local];
+  sheet(`<h3>「${esc(g.name)}」の検索結果</h3><p class="small" style="margin:-6px 0 4px">${esc(amt)}${esc(unit)}あたりのカロリー。選ぶと栄養の欄に入ります（あとで手直しできます）。</p><div class="plist" id="wl">${local.map(row).join('')||''}<p class="small" id="wnet" style="padding:10px 4px">ネットの食品データを検索しています…</p></div>`,(el,close)=>{
+    el.querySelector('#wl').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const it=items[+b.dataset.w];
+      NUT.forEach(([k])=>{const inp=document.querySelector(`[data-n="${k}"]`);if(inp)inp.value=round((+it.n[k]||0)*f)});
+      if(it.base){const gi=document.getElementById('gtbsp');if(gi&&!gi.value&&it.base.tbsp)gi.value=it.base.tbsp}
+      close();toast('栄養を入れました。必要なら直してください')});
+    offSearch(g.name).then(net=>{const w=el.querySelector('#wnet');if(!w)return;
+      if(net===null){w.textContent='ネットの食品データに接続できませんでした（電波を確認してください）';return}
+      if(!net.length){w.textContent=local.length?'ネットの食品データには見つかりませんでした':'見つかりませんでした。別の呼び方で試すか、手入力してください';return}
+      const start=items.length;items=items.concat(net);w.outerHTML=net.map((it,j)=>row(it,start+j)).join('')})
+  });
 }
 function presetPicker(onPick){
   sheet(`<h3>成分表から選ぶ（${FOODS.length}品）</h3><input id="pq" type="search" placeholder="ひらがなでもさがせます"><div class="plist" id="pl"></div><p class="small">日本食品標準成分表（八訂）をもとにした100gあたりの目安値です。</p>`,(el,close)=>{
@@ -677,7 +715,7 @@ const ACT={
   gnew:()=>regIng(''),
   padd:()=>presetPicker((p,close,draw)=>{if(S.ings.some(g=>norm(g.name)===norm(p.name))){toast('登録済みです');return}const g=JSON.parse(JSON.stringify(p));g.id=newId();g.src='表';saveIng(g);toast(`${p.name}を登録しました`);draw();glist()}),
   pfill:()=>{readIng();presetPicker((p,close)=>{const g=V.g;g.n={...p.n};g.base={amt:100,unit:'g'};if(!g.tbsp&&p.tbsp)g.tbsp=p.tbsp;g.w={...p.w,...g.w};if(!g.name)g.name=p.name;if(!g.alias)g.alias=p.alias;if(g.unit==='g')g.unit=p.unit;g.src='表';close();vIng()})},
-  gweb:()=>{const n=document.getElementById('gname').value.trim();if(!n){toast('先に材料名を入れてください');return}const a=document.createElement('a');a.href='https://www.google.com/search?q='+encodeURIComponent(n+' 100g あたり カロリー たんぱく質 脂質 炭水化物 食塩相当量');a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()},
+  gweb:()=>webSearch(),
   wadd:()=>{document.getElementById('wrows').insertAdjacentHTML('beforeend',wrow('',''))},
   wdel:t=>t.closest('.wrow').remove(),
   gsave:()=>{readIng();const g=V.g;if(!g.name){toast('材料名を入れてください');return}
