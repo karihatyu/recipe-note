@@ -363,7 +363,7 @@ const FX={sticker:'<filter id="fx-st" x="-20%" y="-20%" width="140%" height="140
  water:'<filter id="fx-wc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="8" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.6" result="d"/><feGaussianBlur in="d" stdDeviation=".35" result="bl"/><feColorMatrix in="bl" type="matrix" values="1 0 0 0 .03  0 1 0 0 .03  0 0 1 0 .03  0 0 0 .9 0"/></filter>'};
 const FACEPOS=k=>/^(cut|mince|julienne|ring|half|ginkgo|ran|wedge|slice|dice|zaku|sogi|koguchi|sasagaki|slicecut)$/.test(k)?[24,75,.75]:/^(bake|fry|lidfry)/.test(k)?[46,66,.9]:/^(stew|reduce|boil)/.test(k)?[46,62,1]:
  ({steam:[46,74,.8],deep:[46,70,.9],mix:[48,72,.9],soak:[48,72,.9],wash:[48,72,.9],sprinkle:[48,72,.9],marinate:[48,40,.8],micro:[40,52,.8],oven:[48,60,.8],rice:[30,66,.7],chill:[40,72,.8],rest:[44,67,.8],plate:[48,57,.9],measure:[30,57,.5],salt:[44,72,.7],coat:[40,63,.6],grate:[32,75,.6],peel:[40,63,.9],grill:[40,64,.7],toaster:[40,57,.6],cool:[44,64,.7]})[k]||[48,70,.8];
-const ISTY=[['A','今のタッチ','線＋パステル'],['B','ゆるキャラ風','道具に顔がついたかわいい描き方'],['C','シール風','白いふちと影のステッカー風'],['D','フラット','線のない、すっきり大人っぽい描き方'],['E','線画','ピンクの線だけのシンプルな描き方'],['F','手描き風','線をゆらした温かみのある描き方'],['G','水彩風','にじみのある絵本のような描き方']];
+const ISTY=[['A','デフォルト','線＋パステル'],['B','ゆるキャラ風','道具に顔がついたかわいい描き方'],['C','シール風','白いふちと影のステッカー風'],['D','フラット','線のない、すっきり大人っぽい描き方'],['E','線画','ピンクの線だけのシンプルな描き方'],['F','手描き風','線をゆらした温かみのある描き方'],['G','水彩風','にじみのある絵本のような描き方']];
 const IXC={};
 function ILLX(k){const st=(S.settings&&S.settings.illStyle)||'A';if(!ILLS[k])return'';if(st==='A')return ILLS[k];const ck=st+k;if(IXC[ck])return IXC[ck];
   const P=new DOMParser(),X=new XMLSerializer(),e=P.parseFromString(ILLS[k],'image/svg+xml').documentElement,NS='http://www.w3.org/2000/svg';
@@ -993,7 +993,7 @@ function vSettings(){
   }else if(t==='ill'){
     const cur=S.settings.illStyle||'A',sm=['mince','fry2','boil','plate'];
     body=`<p class="small">作り方に入れるイラストの描き方を選べます。レシピ画面・イラストの選択・保存する画像のすべてに反映されます。</p>`+ISTY.map(([k,n,d])=>{const keep=S.settings.illStyle;S.settings.illStyle=k;const h=sm.map(x=>`<span>${ILLX(x)}</span>`).join('');S.settings.illStyle=keep;
-      return`<button class="istyle ${cur===k?'on':''}" data-act="istyle" data-v="${k}"><span class="ih"><b>${k}　${n}</b>${cur===k?'<em>選択中</em>':''}</span><span class="small">${d}</span><span class="irow4">${h}</span></button>`}).join('');
+      return`<button class="istyle ${cur===k?'on':''}" data-act="istyle" data-v="${k}"><span class="ih"><b>${n}</b>${cur===k?'<em>選択中</em>':''}</span><span class="irow4">${h}</span></button>`}).join('');
     bar=`<button class="btn" data-act="home">一覧にもどる</button>`;
   }else if(t==='unit'){
     body=`<p class="small">レシピ入力の単位のプルダウンに出ます。「1つまみ＝1g」のように、どの材料でも同じ重さの単位は重さを入れておくと栄養が計算されます。材料によって重さが違う単位（例：1房）は、材料の設定で重さを入れてください。</p>
