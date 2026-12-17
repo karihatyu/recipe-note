@@ -147,6 +147,8 @@ option:disabled{color:#cfc4c7}
 .fld small{left:8px}.fld i{right:8px}
 .fld input{text-align:right;height:40px;font-size:15px;padding:0 8px 0 52px;border-radius:12px}
 .fld.sv input{padding:0 32px 0 34px}
+.fld.fsel select{height:40px;font-size:15px;border-radius:12px;padding:0 24px 0 0;text-align:right;text-align-last:right;background-position:right 8px center}
+.fld.fsel select option{text-align:right}
 .fld.tmf input{padding:0 22px 0 60px}
 .tm select{width:52px;flex:none;height:40px;padding:0 16px 0 7px;font-size:14px;border-radius:12px;background-position:right 5px center}
 .kbox{background:var(--orgs);border-radius:12px;padding:4px 10px;margin-top:6px;line-height:1.35}
@@ -821,6 +823,8 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
+const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
+function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
 function vEdit(){
   const d=V.d,c=S.settings.cats,l1=c.find(x=>x.id===d.cat[0]),l2=l1&&l1.ch.find(x=>x.id===d.cat[1]);
@@ -832,8 +836,8 @@ function vEdit(){
   <div class="lbl"><span>項目</span><button data-act="settings" data-t="cat">項目を設定 ›</button></div>
   <div class="sel3">${sel(0,c,'大項目')}${sel(1,l1&&l1.ch,'中項目')}${sel(2,l2&&l2.ch,'小項目')}</div>
   <div class="erow"><label class="photo ph">${d.photo?`<img src="${esc(d.photo)}" alt=""><button class="rm" data-act="nophoto" aria-label="写真を外す">×</button>`:`<span>${bowl}<br>写真を選ぶ</span>`}<input type="file" accept="image/*" id="pf"></label>
-   <div><div class="two"><label class="fld sv"><small>人数</small><input data-f="serv" inputmode="numeric" value="${esc(d.serv)}" placeholder="2"><i>人前</i></label>
-   <label class="fld tmf"><small>所要時間</small><input data-f="time" inputmode="numeric" value="${esc(d.time)}" placeholder="30"><i>分</i></label></div>
+   <div><div class="two"><label class="fld fsel"><small>人数</small><select data-f="serv">${optsN(SERV_OPTS,d.serv,'人前')}</select></label>
+   <label class="fld fsel"><small>所要時間</small><select data-f="time">${optsN(TIME_OPTS,d.time,'分')}</select></label></div>
    <div class="kbox"><div class="t"><span>1人前・自動計算</span><span><b id="ek">0</b> kcal</span></div><span class="s" id="eks"></span></div></div></div>
   <h2>材料<small>INGREDIENTS</small><button class="lnk" data-act="settings" data-t="ing">材料を設定 ›</button></h2>
   <div id="eings"></div>
@@ -1157,6 +1161,7 @@ app.addEventListener('change',e=>{const t=e.target,f=t.dataset.f,i=+t.dataset.i;
   if(V.name==='edit'){const d=V.d;
     if(f==='ecat'){d.cat[i]=t.value;for(let j=i+1;j<3;j++)d.cat[j]='';keepY(vEdit)}
     else if(f==='tu')d.tu=t.value;
+    else if(f==='serv'){d.serv=t.value;upd()}else if(f==='time')d.time=t.value;
     else if(f==='iunit'){d.ings[i].unit=t.value;if(['少々','適量','お好みで'].includes(t.value)){d.ings[i].qty='';const q=document.querySelector(`[data-f=iqty][data-i="${i}"]`);if(q)q.value=''}upd()}
     else if(f==='iname'){const g=findIng(t.value),row=d.ings[i];if(g&&row.unit==='g'&&g.unit!=='g'){row.unit=g.unit;const sl=document.querySelector(`[data-f=iunit][data-i="${i}"]`);if(sl){const us=allUnits(Object.keys(g.w||{}));sl.innerHTML=us.map(u=>`<option ${u===row.unit?'selected':''}>${esc(u)}</option>`).join('')}upd()}}}
   if(V.name==='ing'&&t.id==='gunit'){rebase(t.value);return}
