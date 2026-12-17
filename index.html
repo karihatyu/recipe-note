@@ -746,6 +746,7 @@ function parseRecipe(lines){
     const sv=l.match(/(\d+)\s*[~〜～\-]?\s*\d*\s*(人分|人前|名分|人份)/);if(sv&&!R.serv&&mode!=='step')R.serv=sv[1];
     const tm=l.match(/(?:調理時間|所要時間|調理|時間|目安)[^\d]{0,4}(?:約)?(\d+)\s*(分|時間)/)||(mode!=='step'&&l.length<14&&l.match(/^(?:約|⏱|🕒)?\s*(\d+)\s*(分|時間)(?:以内|程度|くらい)?$/));
     if(tm&&!R.time){R.time=tm[1];R.tu=tm[2]==='時間'?'時間':'分';if(l.replace(tm[0],'').replace(/[\s:：約]/g,'').length<3)continue}
+    {const m1=l.match(/^(?:人数|分量)\s*[：:]\s*(\d+)/);if(m1&&!R.serv)R.serv=m1[1];const m2=l.match(/^(?:調理時間|所要時間|時間)\s*[：:]\s*約?\s*(\d+)/);if(m2&&!R.time){R.time=m2[1];R.tu=/時間\s*$/.test(l)&&!/分/.test(l)?'時間':'分'}}
     if(/^(人数|調理時間|所要時間|時間|分量)\s*[：:]/.test(l))continue;
     if(H_ING.test(l)){mode='ing';sawIngHead=true;continue}
     if(H_STEP.test(l)){mode='step';cur=null;continue}
@@ -1101,7 +1102,7 @@ const ACT={
     <textarea id="tt" rows="8" placeholder="ここに長押しで貼り付けてもOK" style="margin-top:8px;font-size:14px"></textarea>
     <div class="row"><button class="btn" data-ok>読み込む</button></div>`,(el,close)=>{
       el.querySelector('[data-x]').onclick=close;
-      el.querySelector('[data-tpl]').onclick=async()=>{const T='料理名：\n人数：　人分\n調理時間：　分\n\n材料\n・\n・\n・\n\n作り方\n1.\n2.\n3.\n\nメモ\n';try{await navigator.clipboard.writeText(T);toast('コピーしました。メモアプリなどに貼って書いてください')}catch(e){const t=el.querySelector('#tt');if(!t.value.trim())t.value=T;toast('下の欄にテンプレートを入れました')}};
+      el.querySelector('[data-tpl]').onclick=async()=>{const T='料理名：\n人数：\n調理時間：\n\n材料\n・\n・\n・\n\n作り方\n1.\n2.\n3.\n\nメモ\n';try{await navigator.clipboard.writeText(T);toast('コピーしました。メモアプリなどに貼って書いてください')}catch(e){const t=el.querySelector('#tt');if(!t.value.trim())t.value=T;toast('下の欄にテンプレートを入れました')}};
       el.querySelector('[data-p]').onclick=async()=>{try{el.querySelector('#tt').value=await navigator.clipboard.readText()}catch(e){toast('下の欄に長押しで貼り付けてください');el.querySelector('#tt').focus()}};
       el.querySelector('[data-ok]').onclick=()=>{const t=el.querySelector('#tt').value;if(!t.trim()){toast('文章を貼り付けてください');return}close();applyParsed(parseRecipe(joinPages([ocrClean(t)])))};
     }),
