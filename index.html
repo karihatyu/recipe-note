@@ -830,6 +830,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
+const APPVER='2026.12.17';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
@@ -1051,7 +1052,8 @@ function vSettings(){
     ${T?`<div class="sum"><b>${esc(p.nick||'あなた')}さんの1日の目安${p.diet?'（ダイエット中）':''}</b>${T.kcal.toLocaleString()}kcal・たんぱく質${T.p}g・脂質${Math.round(T.f)}g・炭水化物${Math.round(T.c)}g・食塩${T.salt}g未満・食物繊維${T.fib}g以上</div>`:''}
     <h2>データ<small>BACKUP</small></h2><p class="small">レシピはこの端末のブラウザの中だけに保存されます（アカウント・通信なし）。ホーム画面のアプリを削除したり、Safariの履歴とWebサイトデータを消すと消えるので、ときどきバックアップしてください。機種変更のときもバックアップファイルで移せます。</p>
     <div class="opt two"><button data-act="bfile">バックアップを保存</button><button data-act="bopen">ファイルから戻す</button></div>
-    <input type="file" id="bf" accept=".json,application/json,text/plain" style="display:none">`;
+    <input type="file" id="bf" accept=".json,application/json,text/plain" style="display:none">
+    <p class="small" style="text-align:center;margin-top:18px">バージョン ${APPVER}</p>`;
     bar=`<button class="btn" data-act="home">一覧にもどる</button>`;
   }
   app.innerHTML=`<div class="top"><button data-act="back">‹ もどる</button></div><div class="eye">SETTINGS</div><h1>項目設定</h1>
@@ -1181,7 +1183,10 @@ app.addEventListener('change',e=>{const t=e.target,f=t.dataset.f,i=+t.dataset.i;
 app.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.f==='step')lastStep=e.target});
 
 render();boot();preloadOCR();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{});
+  let had=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!['edit','ing'].includes(V.name)){rl=true;location.reload()}had=true});
+}
 }
 </script>
 </body>
