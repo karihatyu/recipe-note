@@ -858,7 +858,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.17h';
+const APPVER='2026.12.17i';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
@@ -911,7 +911,9 @@ function upd(){
   C.rows.forEach((r,i)=>{const h=document.getElementById('h'+i);if(!h)return;h.className='hint';h.onclick=null;
     if(r.st==='blank')h.textContent='';
     else if(r.st==='unreg'){h.className='hint warn';h.textContent='未登録の材料です（タップして登録）';h.onclick=()=>regIng(V.d.ings[i].name)}
-    else if(r.st==='ok'||r.st==='skip'||r.st==='noqty'){const row=V.d.ings[i];h.textContent=row&&r.g&&norm(row.name)!==norm(r.g.name)&&!keysOf(r.g).includes(norm(row.name))?`「${r.g.name}」として計算`:''}
+    else if(r.st==='ok'||r.st==='skip'||r.st==='noqty'){const row=V.d.ings[i],as=row&&r.g&&norm(row.name)!==norm(r.g.name)&&!keysOf(r.g).includes(norm(row.name));
+      if(r.st==='noqty'){h.className='hint warn';h.textContent=(as?`「${r.g.name}」の栄養素を使います。`:'')+'分量を入れると計算に入ります';h.onclick=()=>{const q=document.querySelector(`[data-f=iqty][data-i="${i}"]`);if(q)q.focus()}}
+      else h.textContent=as?`「${r.g.name}」として計算`:''}
     else{h.className='hint warn';h.textContent=`「${V.d.ings[i].unit}」の重さが未設定（タップして設定）`;h.onclick=()=>openIng(r.g)}});
   const m=document.getElementById('emiss');if(m)m.textContent=C.miss?`計算に入っていない材料が${C.miss}つあります`:'';
 }
