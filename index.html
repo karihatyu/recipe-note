@@ -248,6 +248,14 @@ option:disabled{color:#cfc4c7}
 </style>
 
 <style>
+.crop{position:fixed;inset:0;z-index:40;background:#2f2628;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 16px);color:#fff}
+.ctop{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:460px;min-height:48px}
+.ctop button{color:#fff;font-size:15px;min-height:44px;padding:0 6px}.ctop .cok{color:#ffc1cf;font-weight:700}
+.cbox{position:relative;width:min(100%,460px);aspect-ratio:1;overflow:hidden;margin-top:16px;border-radius:14px;touch-action:none;background:#000}
+.cbox img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.cgrid{position:absolute;inset:0;pointer-events:none;border:2px solid rgba(255,255,255,.9);border-radius:14px;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 33.33% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 66.66% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 0 33.33%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 0 66.66%/100% 1px no-repeat}
+.chint{font-size:12px;color:#d9c9cd;margin:14px 0 6px;text-align:center}
+.czoom{display:flex;align-items:center;gap:12px;width:min(100%,360px)}.czoom input{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:#6d5a5f;border:0;padding:0}.czoom input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#e3879f;border:2px solid #fff}.czoom span{font-size:18px;color:#ffc1cf}
 .mask{position:fixed;inset:0;background:rgba(90,71,76,.42);z-index:30;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 18px);max-height:90vh;overflow:auto}
 .sheet h3{margin:0 0 12px;font-size:17px}
@@ -831,7 +839,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.17b';
+const APPVER='2026.12.17c';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
@@ -862,7 +870,7 @@ function vEdit(){
   const mv=(a,f,t)=>a.splice(t,0,a.splice(f,1)[0]);
   dragSort(document.getElementById('eings'),'.irow',(f,t)=>{mv(V.d.ings,f,t);V.sg=null;eIngs()});
   dragSort(document.getElementById('esteps'),'.srow',(f,t)=>{mv(V.d.steps,f,t);while(V.d.ills.length<V.d.steps.length)V.d.ills.push('');mv(V.d.ills,f,t);eSteps()});
-  document.getElementById('pf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{d.photo=await shrink(f);const y=scrollY;vEdit();scrollTo(0,y)}catch(_){toast('写真を読み込めませんでした')}});
+  document.getElementById('pf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const u=await cropImage(f);if(u){d.photo=u;const y=scrollY;vEdit();scrollTo(0,y)}}catch(_){toast('写真を読み込めませんでした')}});
 }
 function eIngs(){
   const d=V.d;document.getElementById('eings').innerHTML=d.ings.map((x,i)=>{const g=findIng(x.name),us=allUnits(g?Object.keys(g.w||{}):[]);if(x.unit&&!us.includes(x.unit))us.push(x.unit);
@@ -890,6 +898,36 @@ function upd(){
 function eSteps(){const d=V.d;d.ills=d.ills||[];while(d.ills.length<d.steps.length)d.ills.push('');document.getElementById('esteps').innerHTML=d.steps.map((s,i)=>{const il=d.ills[i];return`<div class="srow"><span class="drag" aria-label="ドラッグで並べ替え"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span><span class="num">${i+1}</span><textarea data-f="step" data-i="${i}" rows="2" placeholder="手順を入力">${esc(s)}</textarea><button class="x" data-act="sdel" data-i="${i}" aria-label="削除">×</button><button class="illb" data-act="ill" data-i="${i}">${ILLS[il]?`<span class="i">${ILLX(il)}</span>${esc(illName(il))}（変更）`:'＋ イラストを入れる'}</button></div>`}).join('')}
 function shrink(file){return new Promise((ok,ng)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.8))};img.onerror=ng;img.src=url})}
 let lastStep=null;
+/* 写真を正方形に切り取る */
+function cropImage(file){return new Promise((ok,ng)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onerror=()=>{URL.revokeObjectURL(url);ng()};
+  img.onload=()=>{
+    const m=document.createElement('div');m.className='crop';
+    m.innerHTML=`<div class="ctop"><button data-c>キャンセル</button><b>写真を切り取る</b><button data-ok class="cok">決定</button></div>
+      <div class="cbox"><img alt=""><div class="cgrid"></div></div>
+      <p class="chint">指で動かして位置を、2本指か下のバーで大きさを調整できます</p>
+      <div class="czoom"><span>－</span><input type="range" min="1" max="4" step="0.01" value="1"><span>＋</span></div>`;
+    document.body.appendChild(m);
+    const box=m.querySelector('.cbox'),im=m.querySelector('img'),rg=m.querySelector('input');im.src=url;
+    const S0=box.clientWidth,base=Math.max(S0/img.naturalWidth,S0/img.naturalHeight);
+    let z=1,tx=(S0-img.naturalWidth*base)/2,ty=(S0-img.naturalHeight*base)/2;
+    const clamp=()=>{const w=img.naturalWidth*base*z,h=img.naturalHeight*base*z;tx=Math.min(0,Math.max(S0-w,tx));ty=Math.min(0,Math.max(S0-h,ty))};
+    const draw=()=>{clamp();im.style.width=img.naturalWidth*base*z+'px';im.style.transform=`translate(${tx}px,${ty}px)`};
+    const zoomTo=(nz,cx=S0/2,cy=S0/2)=>{nz=Math.max(1,Math.min(4,nz));const k=nz/z;tx=cx-(cx-tx)*k;ty=cy-(cy-ty)*k;z=nz;rg.value=z;draw()};
+    draw();
+    const pts=new Map();let last=null,lastD=0;
+    box.addEventListener('pointerdown',e=>{box.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last={x:e.clientX,y:e.clientY};if(pts.size===2){const[a,b]=[...pts.values()];lastD=Math.hypot(a.x-b.x,a.y-b.y)}});
+    box.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=box.getBoundingClientRect();if(lastD)zoomTo(z*d/lastD,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);lastD=d}
+      else{tx+=e.clientX-last.x;ty+=e.clientY-last.y;last={x:e.clientX,y:e.clientY};draw()}});
+    const up=e=>{pts.delete(e.pointerId);lastD=0;if(pts.size===1)last={...[...pts.values()][0]}};
+    box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+    rg.addEventListener('input',()=>zoomTo(+rg.value));
+    const done=v=>{m.remove();URL.revokeObjectURL(url);ok(v)};
+    m.querySelector('[data-c]').onclick=()=>done(null);
+    m.querySelector('[data-ok]').onclick=()=>{const sc=base*z,sx=-tx/sc,sy=-ty/sc,ss=S0/sc,O=Math.min(900,Math.round(ss)),c=document.createElement('canvas');c.width=c.height=O;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,sx,sy,ss,ss,0,0,O,O);done(c.toDataURL('image/jpeg',.82))};
+  };img.src=url})}
 function dragSort(box,sel,onMove){
   box.addEventListener('pointerdown',e=>{
     const h=e.target.closest('.drag');if(!h||!box.contains(h))return;e.preventDefault();
