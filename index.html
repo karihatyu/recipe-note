@@ -701,7 +701,11 @@ async function saveImage(){
 const QU='g|kg|mg|ml|mL|ML|cc|CC|L|l|個|本|枚|切れ|切|片|かけ|玉|束|袋|パック|缶|合|杯|尾|房|株|丁|カップ|つまみ|cm|粒|匹|膳|さじ|リットル';
 const CIRC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 function ocrClean(t){
-  return String(t||'').replace(/[０-９Ａ-Ｚａ-ｚ．／（）：＋－]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+  t=String(t||'').replace(/\r\n?|[\u2028\u2029\u0085\v\f]/g,'\n');
+  // 改行が消えて1行につながったテンプレートを元の行に分ける
+  t=t.split('\n').map(l=>{const k=(l.match(/(料理名|タイトル|レシピ名|人数|調理時間|所要時間)\s*[：:]|(^|[\s　])(材料|作り方|メモ)(?=[\s　：:・]|$)/g)||[]).length;if(k<2)return l;
+    return l.replace(/[\s　]*((人数|調理時間|所要時間)\s*[：:])/g,'\n$1').replace(/(^|[\s　]+)(材料|作り方|メモ)(?=[\s　：:・]|$)[：:]?/g,'\n$2\n').replace(/[\s　]*・/g,'\n・').replace(/[\s　]+(\d{1,2}[\.．、])/g,'\n$1')}).join('\n');
+  return t.replace(/[０-９Ａ-Ｚａ-ｚ．／（）：＋－]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
     .replace(/½/g,'1/2').replace(/⅓/g,'1/3').replace(/¼/g,'1/4').replace(/⅔/g,'2/3').replace(/¾/g,'3/4')
     .split('\n').map(l=>l.replace(/([^\x00-\x7F])[ \t　]+(?=[^\x00-\x7F])/g,'$1').replace(/([^\x00-\x7F])[ \t]+(?=[\(\)])/g,'$1').replace(/(\d)\s+(?=[\d\/\.])/g,'$1').replace(/(\d)\s+(?=(分|秒|個|枚|本|cm|等分|倍|度|時間|合|杯|人|切れ|片|g|ml|cc))/g,'$1').replace(/([A-Za-z])\s+(?=[^\x00-\x7F])/g,'$1').replace(/\s+/g,' ').trim()).filter(Boolean);
 }
@@ -839,7 +843,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.17d';
+const APPVER='2026.12.17e';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}

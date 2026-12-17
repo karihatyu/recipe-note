@@ -1,5 +1,5 @@
 // オフラインでも開けるようにするキャッシュ（データは端末内のIndexedDBに保存）
-const C='recipenote-v35';
+const C='recipenote-v36';
 const FILES=['./','./index.html','./foods.js','./sample-omurice.jpg','./manifest.json','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
