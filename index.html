@@ -488,6 +488,10 @@ async function boot(){
 /* ---------- 計算 ---------- */
 const keysOf=g=>[norm(g.name),...String(g.alias||'').split(/[、,，]/).map(norm).filter(Boolean)];
 function findIng(name){const k=norm(name);if(!k)return null;const hit=list=>list.find(g=>keysOf(g).includes(k));return hit(S.ings)||hit(FOODS)}
+function ingOf(row){if(!row)return null;if(row.ref){const k=norm(row.ref),hit=list=>list.find(g=>norm(g.name)===k);const g=hit(S.ings)||hit(FOODS);if(g)return g}return findIng(row.name)}
+function within(q){const k=norm(q);if(!k)return[];const seen=new Set(),out=[]; // 名前の中に含まれている材料（例：パスタ(1.8mm) → パスタ）
+  for(const g of [...S.ings,...FOODS]){const nk=norm(g.name);if(seen.has(nk))continue;let best=0;for(const a of keysOf(g)){if(!a||a===k)continue;if(a.length<2&&!/[一-龥]/.test(a))continue;if(k.includes(a))best=Math.max(best,a.length)}if(!best)continue;seen.add(nk);out.push([best-(g.src!=='表'||S.ings.includes(g)?0:.5),g])}
+  return out.sort((a,b)=>b[0]-a[0]||a[1].name.length-b[1].name.length).slice(0,8).map(x=>x[1])}
 function suggest(q){const k=norm(q);if(!k)return[];const seen=new Set(),out=[];
   for(const g of [...S.ings,...FOODS]){const nk=norm(g.name);if(seen.has(nk))continue;const ks=keysOf(g);let sc=ks[0].startsWith(k)?0:ks.some(a=>a.startsWith(k))?1:ks.some(a=>a.includes(k))?2:-1;if(sc<0)continue;if(g.src!=='表'||S.ings.includes(g))sc-=.5;seen.add(nk);out.push([sc,g])}
   return out.sort((a,b)=>a[0]-b[0]||a[1].name.length-b[1].name.length).slice(0,8).map(x=>x[1])}
@@ -506,7 +510,7 @@ function calc(r){
   const tot={};NUT.forEach(([k])=>tot[k]=0);let miss=0;
   const rows=(r.ings||[]).map(row=>{
     if(!String(row.name||'').trim())return{st:'blank'};
-    const g=findIng(row.name);if(!g){miss++;return{st:'unreg'}}
+    const g=ingOf(row);if(!g){miss++;return{st:'unreg'}}
     const q=num(row.qty);
     if(q!=null&&row.unit===g.base.unit&&g.base.amt){const f=q/g.base.amt;NUT.forEach(([k])=>tot[k]+=(+g.n[k]||0)*f);return{st:'ok',g,kcal:(+g.n.kcal||0)*f}}
     const gr=grams(g,q,row.unit);
@@ -586,7 +590,7 @@ function cards(){
   if(LF.kcal)list=list.filter(o=>{const k=o.C.per.kcal;return k&&(LF.kcal==='701'?k>700:k<=+LF.kcal)});
   LF.nut.forEach(n=>{list=list.filter(o=>NUTF[n](o.C.per))});
   if(LF.photo)list=list.filter(o=>o.r.photo);
-  LF.ing.trim().split(/[\s　、,]+/).filter(Boolean).forEach(t=>{const k=norm(t);list=list.filter(o=>(o.r.ings||[]).some(x=>{const g=findIng(x.name);return norm(x.name).includes(k)||(g&&keysOf(g).some(a=>a.includes(k)))}))});
+  LF.ing.trim().split(/[\s　、,]+/).filter(Boolean).forEach(t=>{const k=norm(t);list=list.filter(o=>(o.r.ings||[]).some(x=>{const g=ingOf(x);return norm(x.name).includes(k)||(g&&keysOf(g).some(a=>a.includes(k)))}))});
   if(q){q.split(/[\s　]+/).forEach(t=>{const k=norm(t);list=list.filter(o=>{const r=o.r;return norm([r.name,catPath(r.cat).join(' '),(r.ings||[]).map(x=>x.name).join(' '),(r.steps||[]).join(' '),r.memo||''].join(' ')).includes(k)})})}
   const so={new:(a,b)=>(b.r.created||0)-(a.r.created||0),old:(a,b)=>(a.r.created||0)-(b.r.created||0),name:(a,b)=>a.r.name.localeCompare(b.r.name,'ja'),kcal:(a,b)=>(a.C.per.kcal||1e9)-(b.C.per.kcal||1e9),time:(a,b)=>(mins(a.r)||1e9)-(mins(b.r)||1e9)}[LF.sort||'new'];list.sort(so);
   const el=document.getElementById('cards'),ct=document.getElementById('fcount');if(!el)return;
@@ -850,7 +854,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.17f';
+const APPVER='2026.12.17g';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
@@ -884,7 +888,7 @@ function vEdit(){
   document.getElementById('pf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const u=await cropImage(f);if(u){d.photo=u;const y=scrollY;vEdit();scrollTo(0,y)}}catch(_){toast('写真を読み込めませんでした')}});
 }
 function eIngs(){
-  const d=V.d;document.getElementById('eings').innerHTML=d.ings.map((x,i)=>{const g=findIng(x.name),us=allUnits(g?Object.keys(g.w||{}):[]);if(x.unit&&!us.includes(x.unit))us.push(x.unit);
+  const d=V.d;document.getElementById('eings').innerHTML=d.ings.map((x,i)=>{const g=ingOf(x),us=allUnits(g?Object.keys(g.w||{}):[]);if(x.unit&&!us.includes(x.unit))us.push(x.unit);
     return`<div class="irow"><span class="drag" aria-label="ドラッグで並べ替え"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span><button class="symb" data-act="sym" data-i="${i}" aria-label="記号">${x.sym&&x.sym!=='・'?esc(x.sym):'<span class="d"></span>'}</button><input data-f="iname" data-i="${i}" value="${esc(x.name)}" placeholder="材料" autocomplete="off" autocorrect="off" spellcheck="false"><input class="iqty" data-f="iqty" data-i="${i}" inputmode="decimal" value="${esc(x.qty)}" placeholder="1"><select data-f="iunit" data-i="${i}">${us.map(u=>`<option ${u===x.unit?'selected':''}>${esc(u)}</option>`).join('')}</select><button class="x" data-act="idel" data-i="${i}" aria-label="削除">×</button><div class="sug" id="sg${i}"></div><div class="hint" id="h${i}"></div></div>`}).join('');
   if(V.sg!=null)drawSug(V.sg);
   upd();
@@ -892,9 +896,10 @@ function eIngs(){
 function drawSug(i){
   document.querySelectorAll('.sug').forEach(s=>{if(s.id!=='sg'+i)s.innerHTML=''});
   const el=document.getElementById('sg'+i);if(!el)return;const row=V.d.ings[i];
-  const list=row?suggest(row.name):[];
+  let list=row?suggest(row.name):[];
+  if(row&&V.sgIn){const seen=new Set(list.map(g=>g.name));list=[...within(row.name).filter(g=>!seen.has(g.name)),...list].slice(0,8)}
   if(!list.length||(list.length===1&&list[0].name===row.name)){el.innerHTML='';return}
-  el.innerHTML=list.map(g=>{const bg=grams(g,g.base.amt,g.base.unit)||100;return`<button data-act="pick" data-i="${i}" data-n="${esc(g.name)}">${esc(g.name)}<span>${Math.round((+g.n.kcal||0)*100/bg)}kcal/100g</span></button>`}).join('')+`<button class="cl" data-act="sgx">候補を閉じる</button>`;
+  const rk=norm(row.name);el.innerHTML=list.map(g=>{const bg=grams(g,g.base.amt,g.base.unit)||100;let lb=g.name;if(rk&&!rk.includes(norm(g.name))){const al=String(g.alias||'').split(/[、,，]/).map(x=>x.trim()).find(x=>{const n=norm(x);return n&&(rk.includes(n)||n.startsWith(rk))});if(al)lb=`${g.name}（${al}）`}return`<button data-act="pick" data-i="${i}" data-n="${esc(g.name)}">${esc(lb)}<span>${Math.round((+g.n.kcal||0)*100/bg)}kcal/100g</span></button>`}).join('')+`<button class="cl" data-act="sgx">候補を閉じる</button>`;
 }
 function upd(){
   const C=calc(V.d),k=document.getElementById('ek');if(k)k.textContent=Math.round(C.per.kcal);
@@ -902,7 +907,7 @@ function upd(){
   C.rows.forEach((r,i)=>{const h=document.getElementById('h'+i);if(!h)return;h.className='hint';h.onclick=null;
     if(r.st==='blank')h.textContent='';
     else if(r.st==='unreg'){h.className='hint warn';h.textContent='未登録の材料です（タップして登録）';h.onclick=()=>regIng(V.d.ings[i].name)}
-    else if(r.st==='ok'||r.st==='skip'||r.st==='noqty')h.textContent='';
+    else if(r.st==='ok'||r.st==='skip'||r.st==='noqty'){const row=V.d.ings[i];h.textContent=row&&row.ref&&r.g&&norm(row.name)!==norm(r.g.name)?`「${r.g.name}」として計算`:''}
     else{h.className='hint warn';h.textContent=`「${V.d.ings[i].unit}」の重さが未設定（タップして設定）`;h.onclick=()=>openIng(r.g)}});
   const m=document.getElementById('emiss');if(m)m.textContent=C.miss?`計算に入っていない材料が${C.miss}つあります`:'';
 }
@@ -1181,7 +1186,11 @@ const ACT={
   nophoto:(t,e)=>{e.preventDefault();V.d.photo='';keepY(vEdit)},
   iadd:()=>{V.d.ings.push(blankRow());eIngs()},
   idel:t=>{const i=+t.dataset.i;V.d.ings.splice(i,1);if(V.sg===i)V.sg=null;else if(V.sg>i)V.sg--;eIngs()},
-  pick:t=>{const i=+t.dataset.i,g=findIng(t.dataset.n);const row=V.d.ings[i];row.name=t.dataset.n;if(g)row.unit=g.unit;V.sg=null;eIngs()},
+  pick:t=>{const i=+t.dataset.i,n=t.dataset.n,row=V.d.ings[i],k=norm(row.name);let g=null;{const nk=norm(n),hit=l=>l.find(x=>norm(x.name)===nk);g=hit(S.ings)||hit(FOODS)}
+    const keep=g&&k&&keysOf(g).some(a=>a&&a!==k&&k.includes(a)); // 取り込んだ名前（例：パスタ(1.8mm)）はそのまま残す
+    if(!keep)row.name=n;row.ref=n;
+    if(g){const okU=row.unit&&num(row.qty)!=null&&(row.unit===g.base.unit||grams(g,1,row.unit)!=null);if(!keep||!okU)row.unit=okU&&keep?row.unit:g.unit}
+    V.sg=null;V.sgIn=false;eIngs()},
   sgx:()=>{V.sg=null;document.querySelectorAll('.sug').forEach(s=>s.innerHTML='')},
   sym:t=>symPop(t,+t.dataset.i),
   sadd:()=>{V.d.steps.push('');V.d.ills.push('');eSteps()},
@@ -1221,7 +1230,7 @@ app.addEventListener('input',e=>{const t=e.target,f=t.dataset.f,i=+t.dataset.i;
   if(t.id==='gq'){V.gq=t.value;glist();return}
   if(V.name==='edit'){const d=V.d;
     if(f==='name')d.name=t.value;else if(f==='serv'){d.serv=t.value;upd()}else if(f==='time')d.time=t.value;else if(f==='memo')d.memo=t.value;
-    else if(f==='iname'){d.ings[i].name=t.value;V.sg=t.value.trim()?i:null;drawSug(i);upd()}
+    else if(f==='iname'){d.ings[i].name=t.value;if(!t.value.trim())delete d.ings[i].ref;V.sgIn=false;V.sg=t.value.trim()?i:null;drawSug(i);upd()}
     else if(f==='iqty'){d.ings[i].qty=t.value;upd()}else if(f==='step')d.steps[i]=t.value}
   if(V.name==='settings'&&f==='nick'){prof().nick=t.value;clearTimeout(window.__nk);window.__nk=setTimeout(saveSettings,600)}
 });
@@ -1233,11 +1242,12 @@ app.addEventListener('change',e=>{const t=e.target,f=t.dataset.f,i=+t.dataset.i;
     else if(f==='tu')d.tu=t.value;
     else if(f==='serv'){d.serv=t.value;upd()}else if(f==='time')d.time=t.value;
     else if(f==='iunit'){d.ings[i].unit=t.value;if(['少々','適量','お好みで'].includes(t.value)){d.ings[i].qty='';const q=document.querySelector(`[data-f=iqty][data-i="${i}"]`);if(q)q.value=''}upd()}
-    else if(f==='iname'){const g=findIng(t.value),row=d.ings[i];if(g&&row.unit==='g'&&g.unit!=='g'){row.unit=g.unit;const sl=document.querySelector(`[data-f=iunit][data-i="${i}"]`);if(sl){const us=allUnits(Object.keys(g.w||{}));sl.innerHTML=us.map(u=>`<option ${u===row.unit?'selected':''}>${esc(u)}</option>`).join('')}upd()}}}
+    else if(f==='iname'){const row=d.ings[i],g=ingOf(row);if(g&&row.unit==='g'&&g.unit!=='g'){row.unit=g.unit;const sl=document.querySelector(`[data-f=iunit][data-i="${i}"]`);if(sl){const us=allUnits(Object.keys(g.w||{}));sl.innerHTML=us.map(u=>`<option ${u===row.unit?'selected':''}>${esc(u)}</option>`).join('')}upd()}}}
   if(V.name==='ing'&&t.id==='gunit'){rebase(t.value);return}
   if(V.name==='settings'&&f==='age'){prof().age=+t.value;saveSettings();render()}
 });
-app.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.f==='step')lastStep=e.target});
+app.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.f==='step')lastStep=t;
+  if(V.name==='edit'&&t.dataset&&t.dataset.f==='iname'){const i=+t.dataset.i,row=V.d.ings[i];if(row&&row.name.trim()&&!ingOf(row)){V.sg=i;V.sgIn=true;drawSug(i)}}});
 
 render();boot();preloadOCR();
 if('serviceWorker' in navigator&&location.protocol==='https:'){
