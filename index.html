@@ -702,9 +702,15 @@ const QU='g|kg|mg|ml|mL|ML|cc|CC|L|l|個|本|枚|切れ|切|片|かけ|玉|束|�
 const CIRC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 function ocrClean(t){
   t=String(t||'').replace(/\r\n?|[\u2028\u2029\u0085\v\f]/g,'\n');
-  // 改行が消えて1行につながったテンプレートを元の行に分ける
-  t=t.split('\n').map(l=>{const k=(l.match(/(料理名|タイトル|レシピ名|人数|調理時間|所要時間)\s*[：:]|(^|[\s　])(材料|作り方|メモ)(?=[\s　：:・]|$)/g)||[]).length;if(k<2)return l;
-    return l.replace(/[\s　]*((人数|調理時間|所要時間)\s*[：:])/g,'\n$1').replace(/(^|[\s　]+)(材料|作り方|メモ)(?=[\s　：:・]|$)[：:]?/g,'\n$2\n').replace(/[\s　]*・/g,'\n・').replace(/[\s　]+(\d{1,2}[\.．、])/g,'\n$1')}).join('\n');
+  // 改行が消えて1行につながった文章を元の行に分ける
+  t=t.replace(/[〇◯]/g,'○').split('\n').map(l=>{
+    const k=(l.match(/(料理名|タイトル|レシピ名|人数|調理時間|所要時間)\s*[：:]/g)||[]).length;
+    if(k>=2)l=l.replace(/[ \t　]*((人数|調理時間|所要時間)\s*[：:])/g,'\n$1').replace(/[ \t　]+(材料|作り方|メモ)[ \t　]*[：:]?[ \t　]+/g,'\n$1\n');
+    l=l.replace(/^[ \t　]*(材料|作り方|メモ|ポイント)[ \t　]*[：:]?[ \t　]*(?=[・○◎●☆★□△♡\*\-]|\d{1,2}[\.．、])/,'$1\n');
+    l=l.replace(/[ \t　]+(材料|作り方|メモ)[ \t　]*[：:]?[ \t　]*(?=[・○◎●☆★□△♡]|\d{1,2}[\.．、]|$)/g,'\n$1\n');
+    if((l.match(/(^|[ \t　\n])[・○◎●☆★□△♡]/g)||[]).length>=2||(l.match(/[ \t　]+[・○◎●☆★□△♡]/g)||[]).length>=1&&/\n/.test(l))l=l.replace(/[ \t　]+(?=[・○◎●☆★□△♡])/g,'\n');
+    if((l.match(/(^|[ \t　\n])\d{1,2}[\.．、](?!\d)/g)||[]).length>=2)l=l.replace(/[ \t　]+(?=\d{1,2}[\.．、](?!\d))/g,'\n');
+    return l}).join('\n');
   return t.replace(/[０-９Ａ-Ｚａ-ｚ．／（）：＋－]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
     .replace(/½/g,'1/2').replace(/⅓/g,'1/3').replace(/¼/g,'1/4').replace(/⅔/g,'2/3').replace(/¾/g,'3/4')
     .split('\n').map(l=>l.replace(/([^\x00-\x7F])[ \t　]+(?=[^\x00-\x7F])/g,'$1').replace(/([^\x00-\x7F])[ \t]+(?=[\(\)])/g,'$1').replace(/(\d)\s+(?=[\d\/\.])/g,'$1').replace(/(\d)\s+(?=(分|秒|個|枚|本|cm|等分|倍|度|時間|合|杯|人|切れ|片|g|ml|cc))/g,'$1').replace(/([A-Za-z])\s+(?=[^\x00-\x7F])/g,'$1').replace(/\s+/g,' ').trim()).filter(Boolean);
@@ -719,7 +725,8 @@ function joinPages(pages){ // スクショの境目で重なった行を1つに�
 }
 const isNoise=l=>/^\d{1,2}:\d{2}/.test(l)||/(LTE|4G|5G|Wi-?Fi|http|www\.|\.com|\.jp|広告|PR$|シェア|保存|お気に入り|いいね|コメント|ログイン)/i.test(l)||/^[\d\s%:\-|・.、。]+$/.test(l)&&!/^\d{1,2}[\.\)]?$/.test(l);
 function parseQty(l){
-  let m;l=l.replace(/[…‥・\.:：\s]+$/,'');
+  let m;l=l.replace(/[\(（][^\)）]*(分量|記載|不明|なし)[^\)）]*[\)）]/g,'').replace(/[…‥・\.:：\s]+$/,'');
+  if(m=l.match(/^(.*?)[\s…‥・\.:：]*(\d+)\s*人(分|前)$/)){const r=/^(ご飯|ごはん|白米|米飯|白ご飯|温かいご飯|あたたかいご飯)$/.test(m[1].replace(/^[・○◎●☆★□△♡\s]+/,'').trim());return{name:m[1],qty:r?String(150*m[2]):'',unit:r?'g':'適量'}}
   if(m=l.match(/^(.*?)[\s…‥・\.:：]*(大さじ|小さじ)\s*([\d\.\/]+(?:\s*と\s*[\d\/]+)?)?\s*(?:弱|強)?$/))return{name:m[1],qty:(m[3]||'1').replace(/\s*と\s*/,' '),unit:m[2]};
   if(m=l.match(new RegExp(`^(.*?)[\\s…‥・\\.:：]*([\\d\\.\\/]+(?:[~〜～\\-][\\d\\.\\/]+)?)\\s*(${QU})(?:分|程度|くらい|弱|強)?(?:\\(.*\\))?$`)))return{name:m[1],qty:m[2],unit:m[3]};
   if(m=l.match(/^(.*?)[\s…‥・\.:：]*(少々|少量|適量|適宜|お好みで|ひとつまみ|ひとかけ|1かけ)$/)){const u=m[2];return{name:m[1],qty:/ひと|1かけ/.test(u)?'1':'',unit:u==='ひとつまみ'?'つまみ':/かけ/.test(u)?'片':u==='少量'?'少々':u==='適宜'?'適量':u}}
@@ -775,11 +782,11 @@ function parseRecipe(lines){
     }
     if(mode==='ing'||mode==='auto'){
       const q=parseQty(l);
-      if(q&&cleanName(q.name)){const g=groupSym(cleanName(q.name));R.ings.push({sym:g.sym!=='・'?g.sym:(grp||'・'),name:cleanName(g.name),qty:q.qty,unit:q.unit});continue}
+      if(q&&cleanName(q.name)){const g=groupSym(q.name.replace(/^[・•·\-\*]+\s*/,'').trim());R.ings.push({sym:g.sym!=='・'?g.sym:(grp||'・'),name:cleanName(g.name),qty:q.qty,unit:q.unit});continue}
       if(q&&!cleanName(q.name)&&R.ings.length&&!R.ings[R.ings.length-1].qty&&!R.ings[R.ings.length-1].unit){const last=R.ings[R.ings.length-1];last.qty=q.qty;last.unit=q.unit;continue}
       {const gm=l.match(/^[【\[<＜(（]?([AaBbCcＡＢＣⒶⒷⒸ])[】\]>＞)）]?$/);if(gm){const g=gm[1].toUpperCase().replace(/[ＡⒶ]/,'A').replace(/[ＢⒷ]/,'B').replace(/[ＣⒸ]/,'C');grp={A:'○',B:'△',C:'□'}[g]||'';continue}}
       if(/^[【\[<＜《].{1,10}[】\]>＞》]$/.test(l)){grp='';continue}
-      if(mode==='ing'&&l.length<=16&&!stepStart(l)){const g=groupSym(cleanName(l));R.ings.push({sym:g.sym,name:cleanName(g.name),qty:'',unit:''});continue}
+      if(mode==='ing'&&l.length<=24&&!stepStart(l)){const g=groupSym(l.replace(/^[・•·\-\*]+\s*/,'').replace(/[\(（][^\)）]*(分量|記載|不明|なし)[^\)）]*[\)）]/g,'').trim());R.ings.push({sym:g.sym,name:cleanName(g.name),qty:'',unit:''});continue}
       if(stepStart(l)){mode='step';cur=null}else continue;
     }
     if(mode==='step'){stepLines.push(l);continue}
@@ -843,7 +850,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.17e';
+const APPVER='2026.12.17f';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
