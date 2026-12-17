@@ -486,14 +486,18 @@ async function boot(){
 }
 
 /* ---------- 計算 ---------- */
+// 表記ゆれ（合挽き肉/合いびき肉、玉葱/たまねぎ など）をそろえて比べる
+const FZ=[['合い','あい'],['合','あい'],['挽き','ひき'],['挽','ひき'],['玉葱','たまねぎ'],['葱','ねぎ'],['人参','にんじん'],['胡瓜','きゅうり'],['茄子','なす'],['南瓜','かぼちゃ'],['生姜','しょうが'],['生薑','しょうが'],['大蒜','にんにく'],['大根','だいこん'],['豆腐','とうふ'],['牛蒡','ごぼう'],['椎茸','しいたけ'],['舞茸','まいたけ'],['玉子','たまご'],['卵','たまご'],['鶏','とり'],['胡椒','こしょう'],['醤油','しょうゆ'],['味醂','みりん'],['砂糖','さとう'],['片栗粉','かたくりこ'],['小麦粉','こむぎこ'],['薄力粉','はくりきこ'],['強力粉','きょうりきこ'],['海老','えび'],['蝦','えび'],['烏賊','いか'],['蛸','たこ'],['林檎','りんご'],['檸檬','れもん'],['韮','にら'],['白菜','はくさい'],['馬鈴薯','じゃがいも'],['蓮根','れんこん'],['竹の子','たけのこ'],['筍','たけのこ'],['胡麻','ごま'],['蒟蒻','こんにゃく'],['蜂蜜','はちみつ'],['牛乳','ぎゅうにゅう'],['豚','ぶた'],['牛','ぎゅう'],['肉','にく'],['塩','しお'],['酢','す'],['米','こめ'],['麺','めん'],['御飯','ごはん'],['ご飯','ごはん'],['味噌','みそ'],['出汁','だし'],['鰹','かつお'],['昆布','こんぶ'],['鮭','さけ'],['鯖','さば'],['鰯','いわし'],['秋刀魚','さんま'],['鱈','たら'],['葡萄','ぶどう'],['苺','いちご'],['桃','もも'],['梨','なし'],['柚子','ゆず'],['ミンチ','ひきにく']];
+const fz=s=>{let t=String(s||'');for(const[a,b]of FZ)t=t.split(a).join(b);return norm(t).normalize('NFD').replace(/[\u3099\u309a]/g,'').replace(/ー/g,'')};
+const fkeysOf=g=>{const sig=g.name+'|'+(g.alias||'');if(g._fs!==sig){Object.defineProperty(g,'_fk',{value:[g.name,...String(g.alias||'').split(/[、,，]/)].map(fz).filter(Boolean),writable:true,configurable:true,enumerable:false});Object.defineProperty(g,'_fs',{value:sig,writable:true,configurable:true,enumerable:false})}return g._fk};
 const keysOf=g=>[norm(g.name),...String(g.alias||'').split(/[、,，]/).map(norm).filter(Boolean)];
-function findIng(name){const k=norm(name);if(!k)return null;const hit=list=>list.find(g=>keysOf(g).includes(k));return hit(S.ings)||hit(FOODS)}
+function findIng(name){const k=norm(name);if(!k)return null;const hit=list=>list.find(g=>keysOf(g).includes(k));const r=hit(S.ings)||hit(FOODS);if(r)return r;const f=fz(name);if(!f)return null;const fh=(list,x)=>list.find(g=>fkeysOf(g).includes(x));const r2=fh(S.ings,f)||fh(FOODS,f);if(r2)return r2;const b=String(name).replace(/[（(][^）)]*[）)]/g,'').trim();if(!b||b===String(name).trim())return null;return findIng(b)}
 function ingOf(row){if(!row)return null;if(row.ref){const k=norm(row.ref),hit=list=>list.find(g=>norm(g.name)===k);const g=hit(S.ings)||hit(FOODS);if(g)return g}return findIng(row.name)}
 function within(q){const k=norm(q);if(!k)return[];const seen=new Set(),out=[]; // 名前の中に含まれている材料（例：パスタ(1.8mm) → パスタ）
-  for(const g of [...S.ings,...FOODS]){const nk=norm(g.name);if(seen.has(nk))continue;let best=0;for(const a of keysOf(g)){if(!a||a===k)continue;if(a.length<2&&!/[一-龥]/.test(a))continue;if(k.includes(a))best=Math.max(best,a.length)}if(!best)continue;seen.add(nk);out.push([best-(g.src!=='表'||S.ings.includes(g)?0:.5),g])}
+  for(const g of [...S.ings,...FOODS]){const nk=norm(g.name);if(seen.has(nk))continue;let best=0;for(const a of keysOf(g)){if(!a)continue;if(a.length<2&&!/[一-龥]/.test(a))continue;if(k.includes(a))best=Math.max(best,a.length+(a===k?100:0))}{const fk=fz(q);for(const a of fkeysOf(g)){if(a.length<2)continue;if(fk.includes(a))best=Math.max(best,a.length-.25+(a===fk?50:0))}}if(!best)continue;seen.add(nk);out.push([best-(g.src!=='表'||S.ings.includes(g)?0:.5),g])}
   return out.sort((a,b)=>b[0]-a[0]||a[1].name.length-b[1].name.length).slice(0,8).map(x=>x[1])}
-function suggest(q){const k=norm(q);if(!k)return[];const seen=new Set(),out=[];
-  for(const g of [...S.ings,...FOODS]){const nk=norm(g.name);if(seen.has(nk))continue;const ks=keysOf(g);let sc=ks[0].startsWith(k)?0:ks.some(a=>a.startsWith(k))?1:ks.some(a=>a.includes(k))?2:-1;if(sc<0)continue;if(g.src!=='表'||S.ings.includes(g))sc-=.5;seen.add(nk);out.push([sc,g])}
+function suggest(q){const k=norm(q);if(!k)return[];const fq=fz(q);const seen=new Set(),out=[];
+  for(const g of [...S.ings,...FOODS]){const nk=norm(g.name);if(seen.has(nk))continue;const ks=keysOf(g);let sc=ks[0].startsWith(k)?0:ks.some(a=>a.startsWith(k))?1:ks.some(a=>a.includes(k))?2:-1;if(sc<0&&fq.length>=2){const fk=fkeysOf(g);sc=fk.some(a=>a.startsWith(fq))?1.5:fk.some(a=>a.includes(fq))?2.5:-1}if(sc<0)continue;if(g.src!=='表'||S.ings.includes(g))sc-=.5;seen.add(nk);out.push([sc,g])}
   return out.sort((a,b)=>a[0]-b[0]||a[1].name.length-b[1].name.length).slice(0,8).map(x=>x[1])}
 function grams(g,q,u){
   if(u==='適量'||u==='お好みで')return'skip';
@@ -854,7 +858,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.17g';
+const APPVER='2026.12.17h';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
@@ -897,8 +901,8 @@ function drawSug(i){
   document.querySelectorAll('.sug').forEach(s=>{if(s.id!=='sg'+i)s.innerHTML=''});
   const el=document.getElementById('sg'+i);if(!el)return;const row=V.d.ings[i];
   let list=row?suggest(row.name):[];
-  if(row&&V.sgIn){const seen=new Set(list.map(g=>g.name));list=[...within(row.name).filter(g=>!seen.has(g.name)),...list].slice(0,8)}
-  if(!list.length||(list.length===1&&list[0].name===row.name)){el.innerHTML='';return}
+  if(row&&V.sgIn){const w=within(row.name),seen=new Set(w.map(g=>g.name));list=[...w,...list.filter(g=>!seen.has(g.name))].slice(0,8)}
+  if(!list.length||(!V.sgIn&&list.length===1&&list[0].name===row.name)){el.innerHTML='';return}
   const rk=norm(row.name);el.innerHTML=list.map(g=>{const bg=grams(g,g.base.amt,g.base.unit)||100;let lb=g.name;if(rk&&!rk.includes(norm(g.name))){const al=String(g.alias||'').split(/[、,，]/).map(x=>x.trim()).find(x=>{const n=norm(x);return n&&(rk.includes(n)||n.startsWith(rk))});if(al)lb=`${g.name}（${al}）`}return`<button data-act="pick" data-i="${i}" data-n="${esc(g.name)}">${esc(lb)}<span>${Math.round((+g.n.kcal||0)*100/bg)}kcal/100g</span></button>`}).join('')+`<button class="cl" data-act="sgx">候補を閉じる</button>`;
 }
 function upd(){
@@ -907,7 +911,7 @@ function upd(){
   C.rows.forEach((r,i)=>{const h=document.getElementById('h'+i);if(!h)return;h.className='hint';h.onclick=null;
     if(r.st==='blank')h.textContent='';
     else if(r.st==='unreg'){h.className='hint warn';h.textContent='未登録の材料です（タップして登録）';h.onclick=()=>regIng(V.d.ings[i].name)}
-    else if(r.st==='ok'||r.st==='skip'||r.st==='noqty'){const row=V.d.ings[i];h.textContent=row&&row.ref&&r.g&&norm(row.name)!==norm(r.g.name)?`「${r.g.name}」として計算`:''}
+    else if(r.st==='ok'||r.st==='skip'||r.st==='noqty'){const row=V.d.ings[i];h.textContent=row&&r.g&&norm(row.name)!==norm(r.g.name)&&!keysOf(r.g).includes(norm(row.name))?`「${r.g.name}」として計算`:''}
     else{h.className='hint warn';h.textContent=`「${V.d.ings[i].unit}」の重さが未設定（タップして設定）`;h.onclick=()=>openIng(r.g)}});
   const m=document.getElementById('emiss');if(m)m.textContent=C.miss?`計算に入っていない材料が${C.miss}つあります`:'';
 }
@@ -1247,7 +1251,7 @@ app.addEventListener('change',e=>{const t=e.target,f=t.dataset.f,i=+t.dataset.i;
   if(V.name==='settings'&&f==='age'){prof().age=+t.value;saveSettings();render()}
 });
 app.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.f==='step')lastStep=t;
-  if(V.name==='edit'&&t.dataset&&t.dataset.f==='iname'){const i=+t.dataset.i,row=V.d.ings[i];if(row&&row.name.trim()&&!ingOf(row)){V.sg=i;V.sgIn=true;drawSug(i)}}});
+  if(V.name==='edit'&&t.dataset&&t.dataset.f==='iname'){const i=+t.dataset.i,row=V.d.ings[i];if(row&&row.name.trim()&&!row.ref){V.sg=i;V.sgIn=true;drawSug(i)}}});
 
 render();boot();preloadOCR();
 if('serviceWorker' in navigator&&location.protocol==='https:'){
