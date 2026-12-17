@@ -226,6 +226,9 @@ option:disabled{color:#cfc4c7}
 .li .n{font-size:16px;font-weight:700}
 .li .k{color:var(--org);text-align:right;white-space:nowrap;font-size:15px}
 .li .k small{display:block;color:var(--mute);font-size:11px}
+.bedit{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--pinks);background:var(--soft);border-radius:16px;padding:11px 14px;margin:4px 0 10px}
+.bedit b{display:block;font-size:14.5px;color:var(--pink)}.bedit .ar{color:var(--pink);font-size:18px}
+.badge.ch{background:#eef3fb;color:#7d8fb3}
 .nl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .badge{display:inline-flex;align-items:center;font-size:10.5px;line-height:1.6;border-radius:6px;padding:0 7px;background:var(--orgs);color:var(--org);vertical-align:middle}
 .badge.me{background:var(--pinks);color:var(--pink)}
@@ -922,7 +925,7 @@ const nf=(k,l,u,g)=>`<label class="nf"><span>${l}</span><input data-n="${k}" inp
 const wrow=(u,w)=>`<div class="wrow"><span class="mute">1</span><input class="wu" value="${esc(u)}" placeholder="個" style="text-align:left"><input class="wg" inputmode="decimal" value="${esc(w)}" placeholder="50"><span class="mute">g</span><button class="x" data-act="wdel" aria-label="削除">×</button></div>`;
 function vIng(){
   const g=V.g;const wl=Object.entries(g.w||{});
-  app.innerHTML=`<div class="top"><button data-act="back">‹ もどる</button>${V.isNew?'':'<button class="del" data-act="gdel">削除</button>'}</div>
+  app.innerHTML=`<div class="top"><button data-act="back">‹ もどる</button>${V.isNew?'':`<button class="del" data-act="gdel">${g.src==='変更'?'元に戻す':'削除'}</button>`}</div>
   <div class="eye">${V.isNew?'NEW INGREDIENT':'EDIT INGREDIENT'}</div>
   <input class="title-in" id="gname" value="${esc(g.name)}" placeholder="材料名" style="margin-top:4px">
   <div class="lbl"><span>別の呼び方・読みがな（「、」で区切る）</span></div><input id="galias" value="${esc(g.alias||'')}" placeholder="例：たまご、玉子">
@@ -934,7 +937,7 @@ function vIng(){
   <div class="lbl"><span>栄養</span><span style="display:flex;gap:14px"><button data-act="gweb">ウェブで調べる ›</button><button data-act="pfill">成分表から入れる ›</button></span></div>
   <div class="inl" style="max-width:320px"><input id="gbamt" inputmode="decimal" value="${esc(g.base.amt)}" style="text-align:right"><select id="gbunit">${baseUnits(g).map(u=>`<option ${u===g.base.unit?'selected':''}>${esc(u)}</option>`).join('')}</select><span>あたり</span></div>
   <div class="ngrid">${NUT.map(([k,l,u])=>nf(k,l,u,g)).join('')}</div>
-  <div class="bar"><button class="btn" data-act="gsave">${V.isNew?'登録する':'保存する'}</button></div>`;
+  <div class="bar"><button class="btn" data-act="gsave">${V.isNew&&!V.builtin?'登録する':'保存する'}</button></div>`;
 }
 const NOBASE=['少々','適量','お好みで'];
 const baseUnits=g=>{const l=allUnits(Object.keys(g.w||{})).filter(u=>!NOBASE.includes(u));if(g.base&&g.base.unit&&!l.includes(g.base.unit))l.push(g.base.unit);return l};
@@ -1004,8 +1007,8 @@ function webSearch(){
       close();toast('栄養を入れました。必要なら直してください')});
   },false,'half');
 }
-function presetPicker(onPick){
-  sheet(`<h3>成分表から選ぶ（${FOODS.length}品）</h3><input id="pq" type="search" placeholder="ひらがなでもさがせます"><div class="plist" id="pl"></div><p class="small">日本食品標準成分表（八訂）をもとにした100gあたりの目安値です。</p>`,(el,close)=>{
+function presetPicker(onPick,title){
+  sheet(`<h3>${title||'成分表から選ぶ'}（${FOODS.length}品）</h3><input id="pq" type="search" placeholder="ひらがなでもさがせます"><div class="plist" id="pl"></div><p class="small">日本食品標準成分表（八訂）をもとにした100gあたりの目安値です。</p>`,(el,close)=>{
     const draw=()=>{const q=el.querySelector('#pq').value;const l=q?suggest(q).concat(FOODS.filter(p=>keysOf(p).some(k=>k.includes(norm(q))))):FOODS;const seen=new Set();
       el.querySelector('#pl').innerHTML=l.filter(p=>p.src==='表'&&FOODS.includes(p)&&!seen.has(p.id)&&seen.add(p.id)).slice(0,120).map(p=>{const has=S.ings.some(g=>norm(g.name)===norm(p.name));return`<button data-p="${p.id}"><span class="nl">${esc(p.name)}${has?'<span class="badge">登録済</span>':''}</span><span class="mute">${p.n.kcal}kcal</span></button>`}).join('')};
     draw();el.querySelector('#pq').addEventListener('input',draw);
@@ -1024,7 +1027,8 @@ function vSettings(){
     bar=`<button class="btn" data-act="cadd" data-p="">＋ 大項目を追加</button>`;
   }else if(t==='ing'){
     body=`<div class="search">${lens}<input id="gq" type="search" placeholder="登録した材料をさがす" value="${esc(V.gq||'')}"></div>
-    <p class="small">成分表の${FOODS.length}品は最初から入っていて、レシピ入力で候補に出ます。ここには、自分で登録した材料や、数値を直した材料が並びます。<span class="badge">成分表</span>は成分表をもとにした値、<span class="badge me">自分で入力</span>は自分で入れた値です。</p><div id="glist"></div>`;
+    <button class="bedit" data-act="bedit"><span><b>最初から入っている材料を変更</b><span class="small">単位・重さ・栄養などを直せます（${FOODS.length}品）</span></span><span class="ar">›</span></button>
+    <p class="small">ここには、自分で登録した材料と、変更した材料が並びます。<span class="badge">成分表</span>成分表の値　<span class="badge ch">変更済み</span>最初からの材料を直したもの　<span class="badge me">自分で入力</span>自分で入れた値</p><div id="glist"></div>`;
     bar=`<button class="btn sub" data-act="padd">成分表から追加</button><button class="btn" data-act="gnew">＋ 材料を登録</button>`;
   }else if(t==='ill'){
     const cur=S.settings.illStyle||'A',sm=['mince','fry2','boil','plate'];
@@ -1056,7 +1060,7 @@ function vSettings(){
 }
 function glist(){const k=norm(V.gq||''),l=S.ings.filter(g=>!k||keysOf(g).some(a=>a.includes(k))).sort((a,b)=>a.name.localeCompare(b.name,'ja'));const el=document.getElementById('glist');if(!el)return;
   el.innerHTML=`<div class="count mute">${l.length}品</div>`+(l.map(g=>{const bg=grams(g,g.base.amt,g.base.unit)||100,per=(+g.n.kcal||0)*100/bg;const ws=Object.entries(g.w||{}).map(([u,w])=>`1${u}=${w}g`).join('・');
-  return`<button class="li" data-act="gopen" data-id="${esc(g.id)}"><span><span class="nl"><span class="n">${esc(g.name)}</span><span class="badge ${g.src==='表'?'':'me'}">${g.src==='表'?'成分表':'自分で入力'}</span></span><span class="small">いつもの単位：${esc(g.unit)}${ws?' ・ '+esc(ws):''}</span></span><span class="k">${Math.round(per)}kcal<small>/100g</small></span></button>`}).join('')||'<p class="small">まだありません。成分表にない材料や、数値を変えたい材料を登録できます。</p>')}
+  return`<button class="li" data-act="gopen" data-id="${esc(g.id)}"><span><span class="nl"><span class="n">${esc(g.name)}</span><span class="badge ${g.src==='表'?'':g.src==='変更'?'ch':'me'}">${g.src==='表'?'成分表':g.src==='変更'?'変更済み':'自分で入力'}</span></span><span class="small">いつもの単位：${esc(g.unit)}${ws?' ・ '+esc(ws):''}</span></span><span class="k">${Math.round(per)}kcal<small>/100g</small></span></button>`}).join('')||'<p class="small">まだありません。成分表にない材料や、数値を変えたい材料を登録できます。</p>')}
 
 function catEdit(path){
   const ids=path.split(',');let lv=S.settings.cats,parent=null,node=null;for(const id of ids){parent=lv;node=lv.find(x=>x.id===id);lv=node.ch}
@@ -1131,6 +1135,7 @@ const ACT={
   rdel:async()=>{if(!(await ask(`「${V.d.name||'このレシピ'}」を削除しますか？`)))return;const id=V.d.id;S.recipes=S.recipes.filter(r=>r.id!==id);persist();stack.length=0;V={name:'list'};render();toast('削除しました')},
   gopen:t=>openIng(S.ings.find(g=>g.id===t.dataset.id)),
   gnew:()=>regIng(''),
+  bedit:()=>presetPicker((p,close)=>{close();const ov=S.ings.find(g=>norm(g.name)===norm(p.name));if(ov){openIng(ov);return}V.y=scrollY;const c=JSON.parse(JSON.stringify(p));c.id=newId();c.src='変更';go({name:'ing',g:c,isNew:true,builtin:true})},'変更する材料を選ぶ'),
   padd:()=>presetPicker((p,close,draw)=>{if(S.ings.some(g=>norm(g.name)===norm(p.name))){toast('登録済みです');return}const g=JSON.parse(JSON.stringify(p));g.id=newId();g.src='表';saveIng(g);toast(`${p.name}を登録しました`);draw();glist()}),
   pfill:()=>{readIng();presetPicker((p,close)=>{const g=V.g;g.n={...p.n};g.base={amt:100,unit:'g'};if(!g.tbsp&&p.tbsp)g.tbsp=p.tbsp;g.w={...p.w,...g.w};if(!g.name)g.name=p.name;if(!g.alias)g.alias=p.alias;if(g.unit==='g')g.unit=p.unit;g.src='表';close();vIng()})},
   gweb:()=>webSearch(),
@@ -1138,8 +1143,8 @@ const ACT={
   wdel:t=>t.closest('.wrow').remove(),
   gsave:()=>{readIng();const g=V.g;if(!g.name){toast('材料名を入れてください');return}
     const dup=S.ings.find(x=>x.id!==g.id&&norm(x.name)===norm(g.name));if(dup){toast('同じ名前の材料が登録済みです');return}
-    if(!g.src)g.src='自分';saveIng(g);toast(V.isNew?'登録しました':'保存しました');back()},
-  gdel:async()=>{if(!(await ask(`「${V.g.name}」を削除しますか？`)))return;S.ings=S.ings.filter(x=>x.id!==V.g.id);persist();back()},
+    if(!g.src)g.src='自分';saveIng(g);toast(V.isNew&&!V.builtin?'登録しました':'保存しました');back()},
+  gdel:async()=>{const rv=V.g.src==='変更';if(!(await ask(rv?`「${V.g.name}」を最初の状態に戻しますか？`:`「${V.g.name}」を削除しますか？`,rv?'元に戻す':'削除する')))return;S.ings=S.ings.filter(x=>x.id!==V.g.id);persist();back()},
   cedit:t=>catEdit(t.dataset.p),
   cadd:t=>catAdd(t.dataset.p),
   uedit:t=>unitEdit(+t.dataset.i),
