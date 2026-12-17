@@ -438,7 +438,8 @@ const CAT_SPEC=[['主菜',[['肉料理',['鶏肉','豚肉','牛肉','ひき肉',
  ['おやつ',[['焼き菓子',['クッキー','ケーキ','マフィンなど']],['冷たいおやつ',['プリンなど','アイスなど','ムースなど']],['和菓子',['だんごなど','あんこ','ようかんなど']]]],
  ['作り置き',[['おかず',['肉','魚','野菜','卵']],['たれなど',['ドレッシング','たれ','ソース']]]],
  ['おつまみ',[['肉のおつまみ',['焼き鳥など','唐揚げなど','肉巻き','ハムなど']],['魚介のおつまみ',['刺身など','カルパッチョ','干物など']],['野菜のおつまみ',['漬物','ナムルなど','焼き野菜','枝豆など']],['チーズなど',['チーズ','卵','豆腐']],['揚げ物',['ポテトなど','天ぷらなど','春巻きなど']]]],
- ['アレンジ',[['残り物アレンジ',['カレー','鍋','ごはん','麺']],['市販品アレンジ',['冷凍食品','インスタント麺','缶詰','お惣菜']],['味変',['和風','洋風','中華風','エスニック']],['時短アレンジ',['レンジ','トースター','ワンパン']]]]];
+ ['アレンジ',[['残り物アレンジ',['カレー','鍋','ごはん','麺']],['市販品アレンジ',['冷凍食品','インスタント麺','缶詰','お惣菜']],['味変',['和風','洋風','中華風','エスニック']],['時短アレンジ',['レンジ','トースター','ワンパン']]]],
+ ['デザート',[['冷たいデザート',['ゼリー','パフェ','パンナコッタなど','シャーベットなど']],['焼きデザート',['タルト','チーズケーキなど','パイ','スフレなど']],['フルーツデザート',['フルーツポンチなど','コンポート','フルーツサンドなど']],['和風デザート',['あんみつなど','わらび餅など','ぜんざいなど']],['簡単デザート',['レンジ','混ぜるだけ','市販品アレンジ']]]]];
 const defCats=()=>CAT_SPEC.map((a,i)=>({id:'d'+(i+1),name:a[0],ch:a[1].map((b,j)=>({id:`d${i+1}_${j+1}`,name:b[0],ch:b[1].map((c,k)=>({id:`d${i+1}_${j+1}_${k+1}`,name:c,ch:[]}))}))}));
 const defSettings=()=>({cats:defCats(),units:[],profile:null});
 const R=(name,qty,unit,sym)=>({sym:sym||'・',name,qty,unit});
@@ -446,7 +447,7 @@ const sample=()=>({id:'sample-omurice',name:'オムライス',cat:['d4','d4_1','
   ings:[R('ごはん','400','g'),R('卵','4','個'),R('鶏もも肉','120','g'),R('玉ねぎ','1/2','個'),R('ケチャップ','4','大さじ','○'),R('牛乳','2','大さじ'),R('バター','20','g'),R('塩こしょう','','少々'),R('サラダ油','1','大さじ')],
   ills:['mince','fry2','fry2','mix','bake1','plate'],
   steps:['鶏肉は1cm角に切り、玉ねぎはみじん切りにする','フライパンにサラダ油を熱し、鶏肉と玉ねぎを中火で炒めて、塩こしょうをふる','ごはんを加えてほぐしながら炒め、○のケチャップ大さじ3を加えて全体になじませる。2等分してお皿に盛る','卵2個と牛乳大さじ1をよく混ぜる（1人分ずつ作る）','フライパンにバターの半量を溶かし、卵液を流し入れて大きく混ぜる。半熟になったら火を止める','卵をチキンライスにのせ、残りのケチャップをかけたらできあがり']});
-let S={ver:7,recipes:[sample()],ings:[],settings:defSettings()};
+let S={ver:8,recipes:[sample()],ings:[],settings:defSettings()};
 
 /* ---------- 端末内（IndexedDB）に保存。アカウント不要 ---------- */
 let IDB=null,saveT=null;
@@ -477,6 +478,7 @@ async function boot(){
       S.ver=5}
     if(S.ver<6){const D=defCats();['おつまみ','アレンジ'].forEach(n=>{if(!S.settings.cats.some(c=>c.name===n)){const c=D.find(x=>x.name===n);if(c)S.settings.cats.push(c)}});S.ver=6}
     if(S.ver<7){const D=defCats();['おつまみ','アレンジ'].forEach(n=>{if(!S.settings.cats.some(c=>c.name===n)){const c=D.find(x=>x.name===n);if(c)S.settings.cats.push(c)}});S.ver=7}
+    if(S.ver<8){const D=defCats(),c=D.find(x=>x.name==='デザート');if(c&&!S.settings.cats.some(x=>x.name==='デザート')){const ids=new Set();const walk=l=>l.forEach(x=>{ids.add(x.id);walk(x.ch||[])});walk(S.settings.cats);if(ids.has(c.id)){const re=l=>l.forEach(x=>{x.id='ds'+x.id.slice(1);re(x.ch||[])});re([c])}S.settings.cats.push(c)}S.ver=8}
     S.recipes.forEach(r=>{if(r.tu==='時間'){const t=num(r.time);if(t!=null)r.time=String(Math.round(t*60));r.tu='分'}});
     if(S.ver<3)S.ver=3;
   }
@@ -858,7 +860,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.17i';
+const APPVER='2026.12.17j';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
