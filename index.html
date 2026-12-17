@@ -33,6 +33,7 @@ main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px)
 .top button{min-height:44px;font-size:15px}
 .top .r{display:flex;gap:18px}
 .top .del{color:var(--pink)}
+.tplb{display:block;margin:-2px 0 10px auto;font-size:12.5px;color:var(--org);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px}
 .improw{display:flex;gap:8px;margin:4px 0 2px}.improw .ocrb{flex:1;justify-content:center;white-space:nowrap;font-size:12px;padding:7px 6px;gap:4px}
 .ocrb{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--pink);background:var(--soft);border:1.5px solid var(--pinks);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:700}
 .eye{color:var(--org);font-size:12px;font-weight:700;letter-spacing:.14em;margin-top:10px}
@@ -741,9 +742,11 @@ function parseRecipe(lines){
   const stepStart=l=>{let m=l.match(new RegExp(`^([${CIRC}])\\s*(.*)$`));if(m)return m[2];m=l.match(/^(?:STEP\s*)?(\d{1,2})\s*[\.\)）、．]\s*(.+)$/i);if(m&&!SUNIT.test(m[2])&&+m[1]<=3)return m[2];return null};
   for(let l of lines){
     if(isNoise(l))continue;
+    {const nm=l.match(/^(?:料理名|タイトル|レシピ名)\s*[：:]\s*(.*)$/);if(nm){if(nm[1].trim())R.name=nm[1].trim();continue}}
     const sv=l.match(/(\d+)\s*[~〜～\-]?\s*\d*\s*(人分|人前|名分|人份)/);if(sv&&!R.serv&&mode!=='step')R.serv=sv[1];
     const tm=l.match(/(?:調理時間|所要時間|調理|時間|目安)[^\d]{0,4}(?:約)?(\d+)\s*(分|時間)/)||(mode!=='step'&&l.length<14&&l.match(/^(?:約|⏱|🕒)?\s*(\d+)\s*(分|時間)(?:以内|程度|くらい)?$/));
     if(tm&&!R.time){R.time=tm[1];R.tu=tm[2]==='時間'?'時間':'分';if(l.replace(tm[0],'').replace(/[\s:：約]/g,'').length<3)continue}
+    if(/^(人数|調理時間|所要時間|時間|分量)\s*[：:]/.test(l))continue;
     if(H_ING.test(l)){mode='ing';sawIngHead=true;continue}
     if(H_STEP.test(l)){mode='step';cur=null;continue}
     if(H_MEMO.test(l)&&mode!=='ing'){mode='memo';continue}
@@ -1093,10 +1096,12 @@ const ACT={
   ocr:()=>ocrStart(),
   txt:()=>sheet(`<div class="shd"><button data-x>‹ 戻る</button><h3>テキストから読み込む</h3><span style="width:40px"></span></div>
     <p class="small" style="margin-top:8px">レシピサイトやメモの文章をコピーして貼り付けると、料理名・人数・時間・材料・作り方を読み取って入れます。読み取れた項目だけ上書きされます。</p>
+    <button class="tplb" data-tpl>テンプレートをコピー</button>
     <button class="btn sub" data-p style="width:100%;min-height:42px;font-size:14px">コピーした文章を貼り付ける</button>
     <textarea id="tt" rows="8" placeholder="ここに長押しで貼り付けてもOK" style="margin-top:8px;font-size:14px"></textarea>
     <div class="row"><button class="btn" data-ok>読み込む</button></div>`,(el,close)=>{
       el.querySelector('[data-x]').onclick=close;
+      el.querySelector('[data-tpl]').onclick=async()=>{const T='料理名：\n人数：　人分\n調理時間：　分\n\n材料\n・\n・\n・\n\n作り方\n1.\n2.\n3.\n\nメモ\n';try{await navigator.clipboard.writeText(T);toast('コピーしました。メモアプリなどに貼って書いてください')}catch(e){const t=el.querySelector('#tt');if(!t.value.trim())t.value=T;toast('下の欄にテンプレートを入れました')}};
       el.querySelector('[data-p]').onclick=async()=>{try{el.querySelector('#tt').value=await navigator.clipboard.readText()}catch(e){toast('下の欄に長押しで貼り付けてください');el.querySelector('#tt').focus()}};
       el.querySelector('[data-ok]').onclick=()=>{const t=el.querySelector('#tt').value;if(!t.trim()){toast('文章を貼り付けてください');return}close();applyParsed(parseRecipe(joinPages([ocrClean(t)])))};
     }),
