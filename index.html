@@ -262,6 +262,7 @@ option:disabled{color:#cfc4c7}
 .sheet .row{display:flex;gap:10px;margin-top:14px}
 .sheet .row .btn{min-height:48px;font-size:15px}
 .plist{max-height:50vh;overflow:auto;margin-top:10px}
+.sheet.pick{height:80vh;display:flex;flex-direction:column}.sheet.pick h3,.sheet.pick input,.sheet.pick>p{flex:none}.sheet.pick .plist{flex:1 1 auto;min-height:0;max-height:none}
 .plist button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14.5px}
 .plist button .mute{white-space:nowrap}
 .symgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
@@ -860,7 +861,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.17j';
+const APPVER='2026.12.17k';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
@@ -1077,7 +1078,7 @@ function presetPicker(onPick,title){
       el.querySelector('#pl').innerHTML=l.filter(p=>p.src==='表'&&FOODS.includes(p)&&!seen.has(p.id)&&seen.add(p.id)).slice(0,120).map(p=>{const has=S.ings.some(g=>norm(g.name)===norm(p.name));return`<button data-p="${p.id}"><span class="nl">${esc(p.name)}${has?'<span class="badge">登録済</span>':''}</span><span class="mute">${p.n.kcal}kcal</span></button>`}).join('')};
     draw();el.querySelector('#pq').addEventListener('input',draw);
     el.querySelector('#pl').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;onPick(FOODS.find(x=>x.id===b.dataset.p),close,draw)});
-  });
+  },false,'pick');
 }
 
 /* ---------- 設定 ---------- */
