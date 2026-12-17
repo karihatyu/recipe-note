@@ -438,7 +438,7 @@ const sample=()=>({id:'sample-omurice',name:'オムライス',cat:['d4','d4_1','
   ings:[R('ごはん','400','g'),R('卵','4','個'),R('鶏もも肉','120','g'),R('玉ねぎ','1/2','個'),R('ケチャップ','4','大さじ','○'),R('牛乳','2','大さじ'),R('バター','20','g'),R('塩こしょう','','少々'),R('サラダ油','1','大さじ')],
   ills:['mince','fry2','fry2','mix','bake1','plate'],
   steps:['鶏肉は1cm角に切り、玉ねぎはみじん切りにする','フライパンにサラダ油を熱し、鶏肉と玉ねぎを中火で炒めて、塩こしょうをふる','ごはんを加えてほぐしながら炒め、○のケチャップ大さじ3を加えて全体になじませる。2等分してお皿に盛る','卵2個と牛乳大さじ1をよく混ぜる（1人分ずつ作る）','フライパンにバターの半量を溶かし、卵液を流し入れて大きく混ぜる。半熟になったら火を止める','卵をチキンライスにのせ、残りのケチャップをかけたらできあがり']});
-let S={ver:6,recipes:[sample()],ings:[],settings:defSettings()};
+let S={ver:7,recipes:[sample()],ings:[],settings:defSettings()};
 
 /* ---------- 端末内（IndexedDB）に保存。アカウント不要 ---------- */
 let IDB=null,saveT=null;
@@ -468,6 +468,7 @@ async function boot(){
         S.recipes.forEach(r=>{const k=r.cat||[];if(k[0]==='g1')r.cat=['d4',k[1]==='g11'?'d4_1':'',k[2]==='g111'?'d4_1_5':'']})}
       S.ver=5}
     if(S.ver<6){const D=defCats();['おつまみ','アレンジ'].forEach(n=>{if(!S.settings.cats.some(c=>c.name===n)){const c=D.find(x=>x.name===n);if(c)S.settings.cats.push(c)}});S.ver=6}
+    if(S.ver<7){const D=defCats();['おつまみ','アレンジ'].forEach(n=>{if(!S.settings.cats.some(c=>c.name===n)){const c=D.find(x=>x.name===n);if(c)S.settings.cats.push(c)}});S.ver=7}
     S.recipes.forEach(r=>{if(r.tu==='時間'){const t=num(r.time);if(t!=null)r.time=String(Math.round(t*60));r.tu='分'}});
     if(S.ver<3)S.ver=3;
   }
@@ -830,7 +831,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.17';
+const APPVER='2026.12.17b';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
@@ -1085,7 +1086,14 @@ function unitEdit(i){
     const d=el.querySelector('[data-d]');if(d)d.onclick=()=>{S.settings.units.splice(i,1);saveSettings();close();render()}});
 }
 function prof(){return S.settings.profile||(S.settings.profile={nick:'',sex:null,age:0,act:0})}
-function importData(o){if(!o||!(o.recipes||o.ings))throw 0;(o.recipes||[]).forEach(saveRecipe);(o.ings||[]).forEach(saveIng);if(o.settings){S.settings=Object.assign(defSettings(),o.settings);saveSettings()}toast('読み込みました');render()}
+function mergeCats(cur,inc,map){(inc||[]).forEach(n=>{const m=cur.find(c=>c.name===n.name);if(m){map[n.id]=m.id;m.ch=m.ch||[];mergeCats(m.ch,n.ch||[],map)}else{const c=JSON.parse(JSON.stringify(n));cur.push(c);(function walk(x){map[x.id]=x.id;(x.ch||[]).forEach(walk)})(c)}})}
+function importData(o){if(!o||!(o.recipes||o.ings))throw 0;
+  const map={};
+  if(o.settings){const st=o.settings;mergeCats(S.settings.cats,st.cats||[],map);
+    (st.units||[]).forEach(u=>{if(!S.settings.units.some(x=>x.name===u.name))S.settings.units.push(u)});
+    if(st.profile&&!S.settings.profile)S.settings.profile=st.profile;if(st.illStyle&&!S.settings.illStyle)S.settings.illStyle=st.illStyle;saveSettings()}
+  (o.recipes||[]).forEach(r=>{r.cat=(r.cat||[]).map(id=>id?(map[id]||id):'');saveRecipe(r)});(o.ings||[]).forEach(saveIng);
+  toast('読み込みました');render()}
 
 /* ---------- 描画 ---------- */
 function render(){app.classList.remove('listv');({list:vList,detail:vDetail,edit:vEdit,ing:vIng,settings:vSettings})[V.name]()}
