@@ -114,7 +114,9 @@ option:disabled{color:#cfc4c7}
 .nut li em{font-style:normal;color:var(--pink);font-size:10.5px;text-align:right}
 .nut li.k b{color:var(--org);font-size:13px}
 .nnote{font-size:10.5px;color:var(--mute);margin:4px 2px 0}
-.ings{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;border:1.5px solid var(--line);border-radius:16px;padding:4px 12px}
+.ings{border:1.5px solid var(--line);border-radius:16px;padding:4px 12px}.icols{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+.ihd{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:12.5px;font-weight:700;color:var(--pink);letter-spacing:.05em}.ihd span{background:#fdf0f3;border-radius:6px;padding:2px 8px}.ihd::after{content:'';flex:1;height:1px;background:var(--line)}
+.ings>.ihd:first-child{margin-top:8px}
 .ing{display:flex;gap:4px;align-items:baseline;width:100%;text-align:left;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.4}
 .ing .s{width:12px;flex:none;color:var(--org);font-size:12px;text-align:center}
 .ing .s .d{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--pink);vertical-align:2px}
@@ -178,6 +180,8 @@ option:disabled{color:#cfc4c7}
 .addl{display:flex;align-items:center;gap:8px;color:var(--pink);font-weight:700;margin-top:8px;min-height:36px;font-size:13px}
 .addl span{width:30px;height:30px;border:1.5px solid var(--pink);border-radius:10px;display:grid;place-items:center;flex:none}
 .addl span svg{display:block}
+.addrow{display:flex;align-items:center;justify-content:space-between}.addh{margin-top:8px;font-size:12.5px;color:var(--mute);border:1.5px dashed var(--line);border-radius:999px;padding:5px 12px}
+.irow.hrow{grid-template-columns:16px auto minmax(0,1fr) 20px;margin-top:12px}.hrow .hlab{font-size:11px;font-weight:700;color:#fff;background:var(--pink);border-radius:6px;padding:3px 6px}.hrow input{font-weight:700;color:var(--pink);background:#fdf0f3;border-color:#f6d9e0}
 .syms{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
 .syms button{width:34px;height:34px;border:1.5px solid var(--line);border-radius:10px;color:var(--org);font-size:16px}
 .srow{display:grid;grid-template-columns:16px 24px minmax(0,1fr) 20px;gap:5px;align-items:center;margin-top:6px;background:#fff;position:relative}
@@ -513,9 +517,11 @@ function grams(g,q,u){
   if(u==='つまみ')return q*1;
   return null;
 }
+function ingGroups(list){const G=[];let cur={h:'',it:[]};list.forEach(([x,i])=>{if(x.hd){if(cur.h||cur.it.length)G.push(cur);cur={h:x.name,it:[]}}else cur.it.push([x,i])});if(cur.h||cur.it.length)G.push(cur);return G}
 function calc(r){
   const tot={};NUT.forEach(([k])=>tot[k]=0);let miss=0;
   const rows=(r.ings||[]).map(row=>{
+    if(row.hd)return{st:'hd'};
     if(!String(row.name||'').trim())return{st:'blank'};
     const g=ingOf(row);if(!g){miss++;return{st:'unreg'}}
     const q=num(row.qty);
@@ -597,7 +603,7 @@ function cards(){
   if(LF.kcal)list=list.filter(o=>{const k=o.C.per.kcal;return k&&(LF.kcal==='701'?k>700:k<=+LF.kcal)});
   LF.nut.forEach(n=>{list=list.filter(o=>NUTF[n](o.C.per))});
   if(LF.photo)list=list.filter(o=>o.r.photo);
-  LF.ing.trim().split(/[\s　、,]+/).filter(Boolean).forEach(t=>{const k=norm(t);list=list.filter(o=>(o.r.ings||[]).some(x=>{const g=ingOf(x);return norm(x.name).includes(k)||(g&&keysOf(g).some(a=>a.includes(k)))}))});
+  LF.ing.trim().split(/[\s　、,]+/).filter(Boolean).forEach(t=>{const k=norm(t);list=list.filter(o=>(o.r.ings||[]).some(x=>{if(x.hd)return false;const g=ingOf(x);return norm(x.name).includes(k)||(g&&keysOf(g).some(a=>a.includes(k)))}))});
   if(q){q.split(/[\s　]+/).forEach(t=>{const k=norm(t);list=list.filter(o=>{const r=o.r;return norm([r.name,catPath(r.cat).join(' '),(r.ings||[]).map(x=>x.name).join(' '),(r.steps||[]).join(' '),r.memo||''].join(' ')).includes(k)})})}
   const so={new:(a,b)=>(b.r.created||0)-(a.r.created||0),old:(a,b)=>(a.r.created||0)-(b.r.created||0),name:(a,b)=>a.r.name.localeCompare(b.r.name,'ja'),kcal:(a,b)=>(a.C.per.kcal||1e9)-(b.C.per.kcal||1e9),time:(a,b)=>(mins(a.r)||1e9)-(mins(b.r)||1e9)}[LF.sort||'new'];list.sort(so);
   const el=document.getElementById('cards'),ct=document.getElementById('fcount');if(!el)return;
@@ -615,9 +621,9 @@ function nutHTML(C){const T=targets(S.settings.profile);const pct=k=>T&&T[k]?`<e
 function vDetail(){
   const r=S.recipes.find(x=>x.id===V.id);if(!r){back();return}
   const base=Math.max(1,num(r.serv)||1);V.sv=V.sv||base;const sc=V.sv/base;V.done=V.done||{};
-  const C=calc(r),T=targets(S.settings.profile),cp=catPath(r.cat),list=(r.ings||[]).filter(x=>x.name);
-  const half=Math.ceil(list.length/2),cols=[list.slice(0,half),list.slice(half)];
+  const C=calc(r),T=targets(S.settings.profile),cp=catPath(r.cat),all=(r.ings||[]).map((x,i)=>[x,i]).filter(([x])=>x.name),list=all.filter(([x])=>!x.hd);
   const ingB=(x,i)=>{const q=num(x.qty);return`<button class="ing ${V.done[i]?'done':''}" data-act="tick" data-i="${i}"><span class="s">${V.done[i]?'✓':(x.sym&&x.sym!=='・'?esc(x.sym):'<span class="d"></span>')}</span><span class="n">${esc(x.name)}</span><span class="q">${q!=null&&sc!==1?fmtQ(q*sc):esc(x.qty||'')}${esc(x.unit||'')}</span></button>`};
+  const grpHTML=ingGroups(all).map(G=>{const half=Math.ceil(G.it.length/2),cols=[G.it.slice(0,half),G.it.slice(half)];return(G.h?`<div class="ihd"><span>${esc(G.h)}</span></div>`:'')+(G.it.length?`<div class="icols">${cols.map(c=>`<div>${c.map(([x,i])=>ingB(x,i)).join('')}</div>`).join('')}</div>`:'')}).join('');
   const steps=(r.steps||[]).map((s,i)=>({s,il:(r.ills||[])[i]||''})).filter(o=>o.s.trim());
   app.innerHTML=`<div class="top"><button data-act="back">‹ 一覧</button><div class="r"><button data-act="img" style="color:var(--org)">画像で保存</button><button data-act="edit">編集</button></div></div>
   <div class="dh"><div><h1>${esc(r.name)}</h1>
@@ -627,7 +633,7 @@ function vDetail(){
    <div class="ph">${r.photo?`<img src="${esc(r.photo)}" alt="">`:bowl}</div></div>
   <p class="nnote">栄養は1人前${T?`・%は${esc(S.settings.profile.nick||'あなた')}さんの1日の目安に対して`:''}${C.miss?`<span style="color:var(--pink)">・計算に入っていない材料が${C.miss}つあります</span>`:''}</p>
   <h2>材料<small>INGREDIENTS</small><span class="servc"><button data-act="sv" data-d="-1" aria-label="減らす">−</button>${V.sv}人前<button data-act="sv" data-d="1" aria-label="増やす">＋</button></span></h2>
-  ${list.length?`<div class="ings">${cols.map((c,ci)=>`<div>${c.map((x,j)=>ingB(x,ci?half+j:j)).join('')}</div>`).join('')}</div><p class="small" style="margin:4px 2px 0">材料をタップすると、用意できた印がつきます</p>`:'<p class="mute">材料がまだありません</p>'}
+  ${list.length?`<div class="ings">${grpHTML}</div><p class="small" style="margin:4px 2px 0">材料をタップすると、用意できた印がつきます</p>`:'<p class="mute">材料がまだありません</p>'}
   ${steps.length?`<h2>作り方<small>STEPS</small></h2>${steps.map((o,i)=>`<div class="step ${ILLS[o.il]?'hi':''}"><span class="num">${i+1}</span><div>${esc(o.s).replace(/\n/g,'<br>')}</div>${ILLS[o.il]?`<div class="sill" title="${esc(illName(o.il))}">${ILLX(o.il)}</div>`:''}</div>`).join('')}`:''}
   ${r.memo?`<h2>メモ<small>MEMO</small></h2><p class="memo">${esc(r.memo).replace(/\n/g,'<br>')}</p>`:''}`;
 }
@@ -635,7 +641,7 @@ function vDetail(){
 /* ---------- レシピを画像に（横幅はいつも1080px） ---------- */
 async function recipeImage(r){
   const W=1080,P=60,cv=document.createElement('canvas'),x=cv.getContext('2d');
-  const C=calc(r),T=targets(S.settings.profile),cp=catPath(r.cat),list=(r.ings||[]).filter(i=>i.name);
+  const C=calc(r),T=targets(S.settings.profile),cp=catPath(r.cat),all=(r.ings||[]).filter(i=>i.name),list=all.filter(i=>!i.hd),IG=ingGroups(all.map((x,i)=>[x,i]));
   const steps=(r.steps||[]).map((s,i)=>({s,il:(r.ills||[])[i]||''})).filter(o=>o.s.trim());
   const load=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
   const img=r.photo?await load(r.photo):null,bowlI=await load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(bowl.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/currentColor/g,'#e3879f')));
@@ -674,13 +680,17 @@ async function recipeImage(r){
     y=Math.max(y,P+PH)+34;
     // 材料（3列または2列）
     y=head(y,'材料','INGREDIENTS',r.serv?r.serv+'人前':'',paint);
-    if(list.length){const nc=list.length>8?3:2,per=Math.ceil(list.length/nc),gap=28,iw=(W-2*P-32-gap*(nc-1))/nc,rh2=40,bh=per*rh2+16;
+    if(list.length){const nc=list.length>8?3:2,gap=28,iw=(W-2*P-32-gap*(nc-1))/nc,rh2=40,hh=44;
+      const bh=IG.reduce((a,G)=>a+(G.h?hh:0)+Math.ceil(G.it.length/nc)*rh2,0)+16;
       if(paint){x.strokeStyle=col.line;x.lineWidth=2.5;rr(P,y,W-2*P,bh,20);x.stroke()}
-      list.forEach((it,i)=>{const c=Math.floor(i/per),ri=i%per,X=P+16+c*(iw+gap),Y=y+8+ri*rh2;if(!paint)return;
+      let gy=y+8;IG.forEach(G=>{
+      if(G.h){if(paint){font(17,1);x.fillStyle=col.pink;x.fillText(G.h,P+16,gy+30);const tw=x.measureText(G.h).width;x.strokeStyle=col.line;x.lineWidth=2;x.beginPath();x.moveTo(P+16+tw+12,gy+24);x.lineTo(W-P-16,gy+24);x.stroke()}gy+=hh}
+      const its=G.it.map(a=>a[0]),per=Math.max(1,Math.ceil(its.length/nc)),y0=gy;gy+=Math.ceil(its.length/nc)*rh2;
+      its.forEach((it,i)=>{const c=Math.floor(i/per),ri=i%per,X=P+16+c*(iw+gap),Y=y0+ri*rh2;if(!paint)return;
         if(it.sym&&it.sym!=='・'){font(17,1);x.fillStyle=col.org;x.fillText(it.sym,X,Y+27)}else{x.fillStyle=col.pink;x.beginPath();x.arc(X+7,Y+21,4,0,7);x.fill()}
         font(17);const q=(it.qty||'')+(it.unit||'');const qw=x.measureText(q).width;x.fillStyle=col.mute;x.textAlign='right';x.fillText(q,X+iw,Y+27);x.textAlign='left';
         const nm=fit(it.name,iw-24-qw-8,20,15);x.fillStyle=col.ink;x.fillText(nm,X+22,Y+27);
-        if(ri<per-1&&i<list.length-1)dash(X,Y+rh2,X+iw,Y+rh2)});
+        if(ri<per-1&&i<its.length-1)dash(X,Y+rh2,X+iw,Y+rh2)})});
       y+=bh+30}
     // 作り方（イラストつき）
     if(steps.length){y=head(y,'作り方','STEPS','',paint);
@@ -793,6 +803,8 @@ function parseRecipe(lines){
     }
     if(mode==='ing'||mode==='auto'){
       const q=parseQty(l);
+      {const hm=l.match(/^[\s・]*(?:[【\[［〔<＜〈《]\s*([^】\]］〕>＞〉》]{1,14}?)\s*[】\]］〕>＞〉》]|[■◆▼▽▶]\s*([^\s\d０-９][^：:\d０-９]{0,13}?))\s*[：:]?\s*$/)||(mode==='ing'&&l.match(/^[\s・]*([^\d０-９：:・○]{1,10}?)\s*[：:]\s*$/));
+        if(hm&&mode==='ing'){const h=(hm[1]||hm[2]||'').trim();if(h&&!/^[A-Za-zＡ-Ｚａ-ｚ]$/.test(h)){R.ings.push({hd:1,name:h});grp='';continue}}}
       if(q&&cleanName(q.name)){const g=groupSym(q.name.replace(/^[・•·\-\*]+\s*/,'').trim());R.ings.push({sym:g.sym!=='・'?g.sym:(grp||'・'),name:cleanName(g.name),qty:q.qty,unit:q.unit});continue}
       if(q&&!cleanName(q.name)&&R.ings.length&&!R.ings[R.ings.length-1].qty&&!R.ings[R.ings.length-1].unit){const last=R.ings[R.ings.length-1];last.qty=q.qty;last.unit=q.unit;continue}
       {const gm=l.match(/^[【\[<＜(（]?([AaBbCcＡＢＣⒶⒷⒸ])[】\]>＞)）]?$/);if(gm){const g=gm[1].toUpperCase().replace(/[ＡⒶ]/,'A').replace(/[ＢⒷ]/,'B').replace(/[ＣⒸ]/,'C');grp={A:'○',B:'△',C:'□'}[g]||'';continue}}
@@ -805,7 +817,7 @@ function parseRecipe(lines){
   }
   R.steps=splitSteps(stepLines);
   R.steps=R.steps.map(s=>s.replace(/([^\x00-\x7F])\s+(?=\d)/g,'$1').trim()).filter(s=>s.length>1);
-  R.ings=R.ings.filter(x=>x.name&&x.name.length<=24);
+  R.ings=R.ings.filter(x=>x.name&&x.name.length<=24);while(R.ings.length&&R.ings[R.ings.length-1].hd)R.ings.pop();
   R.memo=memo.join('\n');
   return R;
 }
@@ -852,7 +864,7 @@ function applyParsed(R){
   if(R.name){d.name=R.name;got.push('料理名')}
   if(R.serv){d.serv=R.serv;got.push('人数')}
   if(R.time){d.time=R.time;d.tu=R.tu;got.push('時間')}
-  if(R.ings.length){d.ings=R.ings.map(x=>{let u=UNORM[x.unit]||x.unit;const g=findIng(x.name);if(!u)u=g?g.unit:(x.qty?'個':'適量');return{sym:x.sym||'・',name:x.name,qty:x.qty,unit:u}});got.push(`材料${R.ings.length}件`)}
+  if(R.ings.length){d.ings=R.ings.map(x=>{if(x.hd)return{hd:1,name:x.name,sym:'',qty:'',unit:''};let u=UNORM[x.unit]||x.unit;const g=findIng(x.name);if(!u)u=g?g.unit:(x.qty?'個':'適量');return{sym:x.sym||'・',name:x.name,qty:x.qty,unit:u}});got.push(`材料${R.ings.filter(x=>!x.hd).length}件`)}
   if(R.steps.length){const syms={};R.ings.forEach(x=>{});let steps=R.steps;if(R.ings.some(x=>x.sym==='○'))steps=steps.map(t=>t.replace(/(^|[^A-Za-z])[AＡⒶ](?![A-Za-z])/g,'$1○').replace(/(^|[^A-Za-z])[BＢⒷ](?![A-Za-z])/g,'$1△'));d.steps=steps;d.ills=steps.map(()=>'');got.push(`作り方${steps.length}件`)}
   if(R.memo){d.memo=R.memo;got.push('メモ')}
   V.sg=null;const y=scrollY;vEdit();scrollTo(0,y);
@@ -861,7 +873,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.17k';
+const APPVER='2026.12.18a';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
@@ -881,7 +893,7 @@ function vEdit(){
   <h2>材料<small>INGREDIENTS</small><button class="lnk" data-act="settings" data-t="ing">材料を設定 ›</button></h2>
   <div id="eings"></div>
   <div id="emiss" class="warnline"></div>
-  <button class="addl" data-act="iadd"><span><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1.5v11M1.5 7h11"/></svg></span>材料を追加</button>
+  <div class="addrow"><button class="addl" data-act="iadd"><span><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1.5v11M1.5 7h11"/></svg></span>材料を追加</button><button class="addh" data-act="hadd">＋ 見出し</button></div>
   <h2>作り方<small>STEPS</small></h2>
   <div class="syms"><span class="small">記号を入れる</span>${SYMS.slice(1).map(s=>`<button data-act="ins" data-s="${s}">${s}</button>`).join('')}</div>
   <div id="esteps"></div>
@@ -895,7 +907,7 @@ function vEdit(){
   document.getElementById('pf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const u=await cropImage(f);if(u){d.photo=u;const y=scrollY;vEdit();scrollTo(0,y)}}catch(_){toast('写真を読み込めませんでした')}});
 }
 function eIngs(){
-  const d=V.d;document.getElementById('eings').innerHTML=d.ings.map((x,i)=>{const g=ingOf(x),us=allUnits(g?Object.keys(g.w||{}):[]);if(x.unit&&!us.includes(x.unit))us.push(x.unit);
+  const d=V.d;document.getElementById('eings').innerHTML=d.ings.map((x,i)=>{if(x.hd)return`<div class="irow hrow"><span class="drag" aria-label="ドラッグで並べ替え"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span><span class="hlab">見出し</span><input data-f="hname" data-i="${i}" value="${esc(x.name)}" placeholder="例：ソース" autocomplete="off"><button class="x" data-act="idel" data-i="${i}" aria-label="削除">×</button><div class="hint" id="h${i}"></div></div>`;const g=ingOf(x),us=allUnits(g?Object.keys(g.w||{}):[]);if(x.unit&&!us.includes(x.unit))us.push(x.unit);
     return`<div class="irow"><span class="drag" aria-label="ドラッグで並べ替え"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span><button class="symb" data-act="sym" data-i="${i}" aria-label="記号">${x.sym&&x.sym!=='・'?esc(x.sym):'<span class="d"></span>'}</button><input data-f="iname" data-i="${i}" value="${esc(x.name)}" placeholder="材料" autocomplete="off" autocorrect="off" spellcheck="false"><input class="iqty" data-f="iqty" data-i="${i}" inputmode="decimal" value="${esc(x.qty)}" placeholder="1"><select data-f="iunit" data-i="${i}">${us.map(u=>`<option ${u===x.unit?'selected':''}>${esc(u)}</option>`).join('')}</select><button class="x" data-act="idel" data-i="${i}" aria-label="削除">×</button><div class="sug" id="sg${i}"></div><div class="hint" id="h${i}"></div></div>`}).join('');
   if(V.sg!=null)drawSug(V.sg);
   upd();
@@ -912,7 +924,7 @@ function upd(){
   const C=calc(V.d),k=document.getElementById('ek');if(k)k.textContent=Math.round(C.per.kcal);
   const ks=document.getElementById('eks');if(ks)ks.textContent=['p','f','c','salt'].map(n=>({p:'たんぱく',f:'脂質',c:'炭水',salt:'塩分'})[n]+fmtN(C.per[n],'g')+'g').join(' ');
   C.rows.forEach((r,i)=>{const h=document.getElementById('h'+i);if(!h)return;h.className='hint';h.onclick=null;
-    if(r.st==='blank')h.textContent='';
+    if(r.st==='blank'||r.st==='hd')h.textContent='';
     else if(r.st==='unreg'){h.className='hint warn';h.textContent='未登録の材料です（タップして登録）';h.onclick=()=>regIng(V.d.ings[i].name)}
     else if(r.st==='ok'||r.st==='skip'||r.st==='noqty'){const row=V.d.ings[i],as=row&&r.g&&norm(row.name)!==norm(r.g.name)&&!keysOf(r.g).includes(norm(row.name));
       if(r.st==='noqty'){h.className='hint warn';h.textContent=(as?`「${r.g.name}」の栄養素を使います。`:'')+'分量を入れると計算に入ります';h.onclick=()=>{const q=document.querySelector(`[data-f=iqty][data-i="${i}"]`);if(q)q.focus()}}
@@ -1034,9 +1046,8 @@ function parseNut(t){
 }
 function pasteSheet(){
   sheet(`<div class="shd"><button data-x>‹ 戻る</button><h3>コピーした栄養を読み取る</h3><span style="width:40px"></span></div>
-  <p class="small" style="margin-top:8px">調べたページで、栄養が書いてある部分を長押ししてコピーしてから、下のボタンを押してください。</p>
-  <button class="btn" data-p style="width:100%;min-height:46px;font-size:15px">貼り付けて読み取る</button>
-  <textarea id="pt" rows="3" placeholder="ここに直接貼り付けてもOK" style="margin-top:8px;font-size:14px"></textarea>
+  <p class="small" style="margin-top:8px">調べたページで栄養が書いてある部分をコピーしたら、下の欄を長押しして「ペースト」を押してください。</p>
+  <textarea id="pt" rows="4" placeholder="ここを長押しして貼り付け" style="margin-top:8px;font-size:16px"></textarea>
   <div id="pr" class="small" style="margin-top:8px"></div>
   <div class="row"><button class="btn" data-ok disabled style="opacity:.5">この値を入れる</button></div>`,(el,close)=>{
     let found=null;
@@ -1045,7 +1056,6 @@ function pasteSheet(){
       el.querySelector('#pr').innerHTML=`<b style="color:var(--org)">読み取った値${found.base?`（${esc(found.base.amt)}${esc(found.base.unit)}あたり）`:''}</b><br>`+NUT.map(([k,l,u])=>`${l}：${found[k]!=null?esc(found[k])+u:'<span style="color:#d2c5c8">なし</span>'}`).join('<br>');ok.disabled=false;ok.style.opacity=1};
     el.querySelector('#pt').addEventListener('input',show);
     el.querySelector('[data-x]').onclick=close;
-    el.querySelector('[data-p]').onclick=async()=>{try{const t=await navigator.clipboard.readText();el.querySelector('#pt').value=t;show()}catch(e){toast('下の欄に長押しで貼り付けてください');el.querySelector('#pt').focus()}};
     el.querySelector('[data-ok]').onclick=()=>{if(!found)return;NUT.forEach(([k])=>{if(found[k]!=null){const i=document.querySelector(`[data-n="${k}"]`);if(i)i.value=found[k]}});
       if(found.base){const a=document.getElementById('gbamt'),u=document.getElementById('gbunit');if(a)a.value=found.base.amt;if(u){if(![...u.options].some(o=>o.value===found.base.unit))u.insertAdjacentHTML('beforeend',`<option>${esc(found.base.unit)}</option>`);u.value=found.base.unit}}
       close();toast('栄養を入れました。必要なら直してください')};
@@ -1194,6 +1204,7 @@ const ACT={
   tick:t=>{const i=t.dataset.i;V.done[i]=!V.done[i];keepY(render)},
   nophoto:(t,e)=>{e.preventDefault();V.d.photo='';keepY(vEdit)},
   iadd:()=>{V.d.ings.push(blankRow());eIngs()},
+  hadd:()=>{V.d.ings.push({hd:1,name:'',sym:'',qty:'',unit:''});eIngs();const l=document.querySelectorAll('[data-f=hname]');if(l.length)l[l.length-1].focus()},
   idel:t=>{const i=+t.dataset.i;V.d.ings.splice(i,1);if(V.sg===i)V.sg=null;else if(V.sg>i)V.sg--;eIngs()},
   pick:t=>{const i=+t.dataset.i,n=t.dataset.n,row=V.d.ings[i],k=norm(row.name);let g=null;{const nk=norm(n),hit=l=>l.find(x=>norm(x.name)===nk);g=hit(S.ings)||hit(FOODS)}
     const keep=g&&k&&keysOf(g).some(a=>a&&a!==k&&k.includes(a)); // 取り込んだ名前（例：パスタ(1.8mm)）はそのまま残す
@@ -1240,7 +1251,7 @@ app.addEventListener('input',e=>{const t=e.target,f=t.dataset.f,i=+t.dataset.i;
   if(V.name==='edit'){const d=V.d;
     if(f==='name')d.name=t.value;else if(f==='serv'){d.serv=t.value;upd()}else if(f==='time')d.time=t.value;else if(f==='memo')d.memo=t.value;
     else if(f==='iname'){d.ings[i].name=t.value;if(!t.value.trim())delete d.ings[i].ref;V.sgIn=false;V.sg=t.value.trim()?i:null;drawSug(i);upd()}
-    else if(f==='iqty'){d.ings[i].qty=t.value;upd()}else if(f==='step')d.steps[i]=t.value}
+    else if(f==='iqty'){d.ings[i].qty=t.value;upd()}else if(f==='hname'){d.ings[i].name=t.value}else if(f==='step')d.steps[i]=t.value}
   if(V.name==='settings'&&f==='nick'){prof().nick=t.value;clearTimeout(window.__nk);window.__nk=setTimeout(saveSettings,600)}
 });
 app.addEventListener('change',e=>{const t=e.target,f=t.dataset.f,i=+t.dataset.i;
