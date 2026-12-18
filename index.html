@@ -551,7 +551,11 @@ function back(){V=stack.pop()||{name:'list'};render();scrollTo(0,V.y||0)}
 const LF={q:'',c:['','',''],time:'',kcal:'',nut:[],ing:'',photo:false,sort:'new',open:false,st:0};
 
 /* ---------- シート（ダイアログ） ---------- */
-function sheet(html,bind,focus,cls){const m=document.createElement('div');m.className='mask';m.innerHTML=`<div class="sheet ${cls||''}" role="dialog">${html}</div>`;document.body.appendChild(m);const close=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m)close()});bind&&bind(m.firstChild,close);if(focus){const f=m.querySelector('input');if(f)setTimeout(()=>f.focus(),50)}return close}
+function sheet(html,bind,focus,cls){const m=document.createElement('div');m.className='mask';m.innerHTML=`<div class="sheet ${cls||''}" role="dialog">${html}</div>`;document.body.appendChild(m);
+  // キーボードが出たら、シートを見えている範囲（キーボードの上）に合わせる
+  const vv=window.visualViewport,sh=m.firstChild,fit=()=>{if(!vv)return;const kb=window.innerHeight-vv.height>80;m.style.top=vv.offsetTop+'px';m.style.height=vv.height+'px';m.style.bottom='auto';sh.style.maxHeight=(vv.height-(kb?8:0)-Math.round(vv.height*(kb?0:.1)))+'px';if(sh.classList.contains('pick'))sh.style.height=Math.min(window.innerHeight*.8,vv.height-8)+'px';if(kb)sh.style.paddingBottom='14px';else sh.style.paddingBottom=''};
+  if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
+  const close=()=>{if(vv){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit)}m.remove()};m.addEventListener('click',e=>{if(e.target===m)close()});bind&&bind(m.firstChild,close);if(focus){const f=m.querySelector('input');if(f)setTimeout(()=>f.focus(),50)}return close}
 function ask(msg,ok='削除する'){return new Promise(res=>sheet(`<h3>${esc(msg)}</h3><div class="row"><button class="btn sub" data-n>やめる</button><button class="btn" data-y>${esc(ok)}</button></div>`,(el,close)=>{el.querySelector('[data-n]').onclick=()=>{close();res(false)};el.querySelector('[data-y]').onclick=()=>{close();res(true)}}))}
 
 /* ---------- 一覧 ---------- */
@@ -874,7 +878,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.18d';
+const APPVER='2026.12.18e';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
