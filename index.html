@@ -284,7 +284,7 @@ option:disabled{color:#cfc4c7}
 const NUT=[['kcal','エネルギー','kcal'],['p','たんぱく質','g'],['f','脂質','g'],['c','炭水化物','g'],['fib','食物繊維','g'],['salt','食塩相当量','g']];
 const NS={kcal:'kcal',p:'たんぱく質',f:'脂質',c:'炭水化物',fib:'食物繊維',salt:'塩分'};
 const FOODS=String(window.FOODS_SRC||'').trim().split('\n').filter(Boolean).map((l,i)=>{const a=l.split('|');const n={};NUT.forEach(([k],j)=>n[k]=+a[2+j]||0);const w={};(a[9]||'').split(',').filter(Boolean).forEach(x=>{const[u,g]=x.split('=');w[u]=+g});return{id:'f'+i,name:a[0],alias:a[1]||'',n,base:{amt:100,unit:'g'},unit:a[8]||'g',w,tbsp:+a[10]||null,src:'表'}});
-const BASEU=['g','kg','ml','L','cc','大さじ','小さじ','カップ','個','本','枚','切れ','片','玉','束','袋','パック','缶','合','杯','尾','房','株','丁','つまみ','少々','適量','お好みで'];
+const BASEU=['g','kg','ml','L','cc','大さじ','小さじ','カップ','個','本','枚','切れ','片','玉','束','袋','パック','缶','合','杯','尾','房','株','丁','つまみ','cm','少々','適量','お好みで'];
 const SYMS=['・','○','□','△','☆','♡'];
 const AGES=['18〜29歳','30〜49歳','50〜64歳','65〜74歳','75歳以上'];
 const EN={F:[[1700,2000,2300],[1750,2050,2350],[1650,1950,2250],[1550,1850,2100],[1450,1750,1750]],M:[[2250,2600,3000],[2350,2750,3150],[2250,2650,3000],[2100,2350,2650],[1850,2250,2250]]};
@@ -878,7 +878,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.18e';
+const APPVER='2026.12.18f';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
