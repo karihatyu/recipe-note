@@ -873,7 +873,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.18a';
+const APPVER='2026.12.18b';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
@@ -908,7 +908,7 @@ function vEdit(){
 }
 function eIngs(){
   const d=V.d;document.getElementById('eings').innerHTML=d.ings.map((x,i)=>{if(x.hd)return`<div class="irow hrow"><span class="drag" aria-label="ドラッグで並べ替え"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span><span class="hlab">見出し</span><input data-f="hname" data-i="${i}" value="${esc(x.name)}" placeholder="例：ソース" autocomplete="off"><button class="x" data-act="idel" data-i="${i}" aria-label="削除">×</button><div class="hint" id="h${i}"></div></div>`;const g=ingOf(x),us=allUnits(g?Object.keys(g.w||{}):[]);if(x.unit&&!us.includes(x.unit))us.push(x.unit);
-    return`<div class="irow"><span class="drag" aria-label="ドラッグで並べ替え"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span><button class="symb" data-act="sym" data-i="${i}" aria-label="記号">${x.sym&&x.sym!=='・'?esc(x.sym):'<span class="d"></span>'}</button><input data-f="iname" data-i="${i}" value="${esc(x.name)}" placeholder="材料" autocomplete="off" autocorrect="off" spellcheck="false"><input class="iqty" data-f="iqty" data-i="${i}" inputmode="decimal" value="${esc(x.qty)}" placeholder="1"><select data-f="iunit" data-i="${i}">${us.map(u=>`<option ${u===x.unit?'selected':''}>${esc(u)}</option>`).join('')}</select><button class="x" data-act="idel" data-i="${i}" aria-label="削除">×</button><div class="sug" id="sg${i}"></div><div class="hint" id="h${i}"></div></div>`}).join('');
+    return`<div class="irow"><span class="drag" aria-label="ドラッグで並べ替え"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span><button class="symb" data-act="sym" data-i="${i}" aria-label="記号">${x.sym&&x.sym!=='・'?esc(x.sym):'<span class="d"></span>'}</button><input data-f="iname" data-i="${i}" value="${esc(x.name)}" placeholder="材料" autocomplete="off" autocorrect="off" spellcheck="false"><input class="iqty" data-f="iqty" data-i="${i}" inputmode="decimal" value="${esc(x.qty)}" placeholder="1"><select data-f="iunit" data-i="${i}">${us.map(u=>`<option ${u===x.unit?'selected':''}>${esc(u)}</option>`).join('')}<option value="__add">＋ 単位を追加</option></select><button class="x" data-act="idel" data-i="${i}" aria-label="削除">×</button><div class="sug" id="sg${i}"></div><div class="hint" id="h${i}"></div></div>`}).join('');
   if(V.sg!=null)drawSug(V.sg);
   upd();
 }
@@ -1150,13 +1150,13 @@ function catAdd(path){
     const add=()=>{const v=el.querySelector('#cn').value.trim();if(v){lv.push({id:'c'+newId(),name:v,ch:[]});saveSettings();close();render()}};
     el.querySelector('[data-s]').onclick=add;el.querySelector('#cn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)add()})},true);
 }
-function unitEdit(i){
+function unitEdit(i,done){
   const u=i>=0?S.settings.units[i]:{name:'',g:null};
   sheet(`<h3>${i>=0?'単位を編集':'単位を追加'}</h3><input id="un" value="${esc(u.name)}" placeholder="例：さじ">
   <div class="inl" style="margin-top:12px"><span>1単位＝</span><input id="ug" inputmode="decimal" value="${esc(u.g||'')}" placeholder="材料ごと" style="text-align:right"><span>g</span></div><p class="small">材料によって重さが違うなら空のままにして、材料の設定で重さを入れてください。</p>
   <div class="row">${i>=0?'<button class="btn sub" data-d>削除</button>':''}<button class="btn" data-s>保存</button></div>`,(el,close)=>{
-    el.querySelector('[data-s]').onclick=()=>{const n=el.querySelector('#un').value.trim();if(!n)return;const o={name:n,g:num(el.querySelector('#ug').value)};if(i>=0)S.settings.units[i]=o;else S.settings.units.push(o);saveSettings();close();render()};
-    const d=el.querySelector('[data-d]');if(d)d.onclick=()=>{S.settings.units.splice(i,1);saveSettings();close();render()}});
+    el.querySelector('[data-s]').onclick=()=>{const n=el.querySelector('#un').value.trim();if(!n)return;const o={name:n,g:num(el.querySelector('#ug').value)};if(i>=0)S.settings.units[i]=o;else if(!S.settings.units.some(x=>x.name===n)&&!BASEU.includes(n))S.settings.units.push(o);saveSettings();close();if(done)done(o);else render()};
+    const d=el.querySelector('[data-d]');if(d)d.onclick=()=>{S.settings.units.splice(i,1);saveSettings();close();render()}},!!done);
 }
 function prof(){return S.settings.profile||(S.settings.profile={nick:'',sex:null,age:0,act:0})}
 function mergeCats(cur,inc,map){(inc||[]).forEach(n=>{const m=cur.find(c=>c.name===n.name);if(m){map[n.id]=m.id;m.ch=m.ch||[];mergeCats(m.ch,n.ch||[],map)}else{const c=JSON.parse(JSON.stringify(n));cur.push(c);(function walk(x){map[x.id]=x.id;(x.ch||[]).forEach(walk)})(c)}})}
@@ -1261,6 +1261,7 @@ app.addEventListener('change',e=>{const t=e.target,f=t.dataset.f,i=+t.dataset.i;
     if(f==='ecat'){d.cat[i]=t.value;for(let j=i+1;j<3;j++)d.cat[j]='';keepY(vEdit)}
     else if(f==='tu')d.tu=t.value;
     else if(f==='serv'){d.serv=t.value;upd()}else if(f==='time')d.time=t.value;
+    else if(f==='iunit'&&t.value==='__add'){const row=d.ings[i];t.value=row.unit||'';unitEdit(-1,o=>{row.unit=o.name;eIngs()})}
     else if(f==='iunit'){d.ings[i].unit=t.value;if(['少々','適量','お好みで'].includes(t.value)){d.ings[i].qty='';const q=document.querySelector(`[data-f=iqty][data-i="${i}"]`);if(q)q.value=''}upd()}
     else if(f==='iname'){const row=d.ings[i],g=ingOf(row);if(g&&row.unit==='g'&&g.unit!=='g'){row.unit=g.unit;const sl=document.querySelector(`[data-f=iunit][data-i="${i}"]`);if(sl){const us=allUnits(Object.keys(g.w||{}));sl.innerHTML=us.map(u=>`<option ${u===row.unit?'selected':''}>${esc(u)}</option>`).join('')}upd()}}}
   if(V.name==='ing'&&t.id==='gunit'){rebase(t.value);return}
