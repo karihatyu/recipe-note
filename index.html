@@ -874,7 +874,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.18c';
+const APPVER='2026.12.18d';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
@@ -916,6 +916,7 @@ function eIngs(){
 function drawSug(i){
   document.querySelectorAll('.sug').forEach(s=>{if(s.id!=='sg'+i)s.innerHTML=''});
   const el=document.getElementById('sg'+i);if(!el)return;const row=V.d.ings[i];
+  if(row&&row.ref&&!V.sgIn){const k=norm(row.name),g=ingOf(row);if(g&&k&&(norm(g.name)===k||keysOf(g).includes(k))){el.innerHTML='';return}}
   let list=row?suggest(row.name):[];
   if(row&&V.sgIn){const w=within(row.name),seen=new Set(w.map(g=>g.name));list=[...w,...list.filter(g=>!seen.has(g.name))].slice(0,8)}
   if(!list.length||(!V.sgIn&&list.length===1&&list[0].name===row.name)){el.innerHTML='';return}
@@ -1257,7 +1258,7 @@ app.addEventListener('input',e=>{const t=e.target,f=t.dataset.f,i=+t.dataset.i;
   if(t.id==='gq'){V.gq=t.value;glist();return}
   if(V.name==='edit'){const d=V.d;
     if(f==='name')d.name=t.value;else if(f==='serv'){d.serv=t.value;upd()}else if(f==='time')d.time=t.value;else if(f==='memo')d.memo=t.value;
-    else if(f==='iname'){d.ings[i].name=t.value;if(!t.value.trim())delete d.ings[i].ref;V.sgIn=false;V.sg=t.value.trim()?i:null;drawSug(i);upd()}
+    else if(f==='iname'){d.ings[i].name=t.value;V.sgIn=false;V.sg=t.value.trim()?i:null;drawSug(i);upd()}
     else if(f==='iqty'){d.ings[i].qty=t.value;upd()}else if(f==='hname'){d.ings[i].name=t.value}else if(f==='step')d.steps[i]=t.value}
   if(V.name==='settings'&&f==='nick'){prof().nick=t.value;clearTimeout(window.__nk);window.__nk=setTimeout(saveSettings,600)}
 });
@@ -1270,7 +1271,7 @@ app.addEventListener('change',e=>{const t=e.target,f=t.dataset.f,i=+t.dataset.i;
     else if(f==='serv'){d.serv=t.value;upd()}else if(f==='time')d.time=t.value;
     else if(f==='iunit'&&t.value==='__add'){const row=d.ings[i];t.value=row.unit||'';unitEdit(-1,o=>{row.unit=o.name;eIngs()})}
     else if(f==='iunit'){d.ings[i].unit=t.value;delete d.ings[i].imp;if(['少々','適量','お好みで'].includes(t.value)){d.ings[i].qty='';const q=document.querySelector(`[data-f=iqty][data-i="${i}"]`);if(q)q.value=''}upd()}
-    else if(f==='iname'){const row=d.ings[i],g=ingOf(row);if(g&&!row.imp&&row.unit==='g'&&g.unit!=='g'){row.unit=g.unit;const sl=document.querySelector(`[data-f=iunit][data-i="${i}"]`);if(sl){const us=allUnits(Object.keys(g.w||{}));sl.innerHTML=us.map(u=>`<option ${u===row.unit?'selected':''}>${esc(u)}</option>`).join('')}upd()}}}
+    else if(f==='iname'){const row=d.ings[i];if(!row.name.trim())delete row.ref;const g=ingOf(row);if(g&&!row.imp&&row.unit==='g'&&g.unit!=='g'){row.unit=g.unit;const sl=document.querySelector(`[data-f=iunit][data-i="${i}"]`);if(sl){const us=allUnits(Object.keys(g.w||{}));sl.innerHTML=us.map(u=>`<option ${u===row.unit?'selected':''}>${esc(u)}</option>`).join('')}upd()}}}
   if(V.name==='ing'&&t.value==='__add'&&(t.id==='gunit'||t.classList.contains('wu'))){const prev=t.dataset.prev||'';t.value=prev;
     unitEdit(-1,o=>{if(![...t.options].some(x=>x.value===o.name))t.querySelector('option[value="__add"]').insertAdjacentHTML('beforebegin',`<option>${esc(o.name)}</option>`);t.value=o.name;t.dataset.prev=o.name;if(t.id==='gunit')rebase(o.name)});return}
   if(V.name==='ing'&&t.classList&&t.classList.contains('wu')){t.dataset.prev=t.value;const e0=t.querySelector('option[value=""]');if(e0&&t.value)e0.remove();return}
