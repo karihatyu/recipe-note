@@ -248,7 +248,8 @@ option:disabled{color:#cfc4c7}
 .nf span:last-child{font-size:11px;color:var(--mute)}
 @media(max-width:420px){.ngrid{grid-template-columns:1fr}}
 .wrow{display:grid;grid-template-columns:auto 1fr minmax(0,90px) auto 26px;gap:6px;align-items:center;margin-top:8px}
-.wrow input{text-align:right}
+.wrow input{text-align:right}.wrow select{height:42px;padding:0 22px 0 10px;min-width:0;border-radius:12px}
+.pre input,.pre select,select.pre,input.pre{border-color:#eea86b!important;background-color:#fff7ef!important}.pnote{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff7ef;border:1px solid #f6d3b3;color:#b86a2c;font-size:12.5px;line-height:1.6}.ptag{display:inline-block;margin-left:6px;font-size:10.5px;color:#fff;background:#eea86b;border-radius:5px;padding:1px 6px;vertical-align:1px}
 </style>
 
 <style>
@@ -864,7 +865,7 @@ function applyParsed(R){
   if(R.name){d.name=R.name;got.push('料理名')}
   if(R.serv){d.serv=R.serv;got.push('人数')}
   if(R.time){d.time=R.time;d.tu=R.tu;got.push('時間')}
-  if(R.ings.length){d.ings=R.ings.map(x=>{if(x.hd)return{hd:1,name:x.name,sym:'',qty:'',unit:''};let u=UNORM[x.unit]||x.unit;const g=findIng(x.name);if(!u)u=g?g.unit:(x.qty?'個':'適量');return{sym:x.sym||'・',name:x.name,qty:x.qty,unit:u}});got.push(`材料${R.ings.filter(x=>!x.hd).length}件`)}
+  if(R.ings.length){d.ings=R.ings.map(x=>{if(x.hd)return{hd:1,name:x.name,sym:'',qty:'',unit:''};let u=UNORM[x.unit]||x.unit;const g=findIng(x.name);const imp=!!u;if(!u)u=g?g.unit:(x.qty?'個':'適量');return Object.assign({sym:x.sym||'・',name:x.name,qty:x.qty,unit:u},imp?{imp:1}:{})});got.push(`材料${R.ings.filter(x=>!x.hd).length}件`)}
   if(R.steps.length){const syms={};R.ings.forEach(x=>{});let steps=R.steps;if(R.ings.some(x=>x.sym==='○'))steps=steps.map(t=>t.replace(/(^|[^A-Za-z])[AＡⒶ](?![A-Za-z])/g,'$1○').replace(/(^|[^A-Za-z])[BＢⒷ](?![A-Za-z])/g,'$1△'));d.steps=steps;d.ills=steps.map(()=>'');got.push(`作り方${steps.length}件`)}
   if(R.memo){d.memo=R.memo;got.push('メモ')}
   V.sg=null;const y=scrollY;vEdit();scrollTo(0,y);
@@ -873,7 +874,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.18b';
+const APPVER='2026.12.18c';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
@@ -925,11 +926,11 @@ function upd(){
   const ks=document.getElementById('eks');if(ks)ks.textContent=['p','f','c','salt'].map(n=>({p:'たんぱく',f:'脂質',c:'炭水',salt:'塩分'})[n]+fmtN(C.per[n],'g')+'g').join(' ');
   C.rows.forEach((r,i)=>{const h=document.getElementById('h'+i);if(!h)return;h.className='hint';h.onclick=null;
     if(r.st==='blank'||r.st==='hd')h.textContent='';
-    else if(r.st==='unreg'){h.className='hint warn';h.textContent='未登録の材料です（タップして登録）';h.onclick=()=>regIng(V.d.ings[i].name)}
+    else if(r.st==='unreg'){h.className='hint warn';h.textContent='未登録の材料です（タップして登録）';h.onclick=()=>{const w=V.d.ings[i];regIng(w.name,{unit:w.unit,qty:w.qty})}}
     else if(r.st==='ok'||r.st==='skip'||r.st==='noqty'){const row=V.d.ings[i],as=row&&r.g&&norm(row.name)!==norm(r.g.name)&&!keysOf(r.g).includes(norm(row.name));
       if(r.st==='noqty'){h.className='hint warn';h.textContent=(as?`「${r.g.name}」の栄養素を使います。`:'')+'分量を入れると計算に入ります';h.onclick=()=>{const q=document.querySelector(`[data-f=iqty][data-i="${i}"]`);if(q)q.focus()}}
       else h.textContent=as?`「${r.g.name}」として計算`:''}
-    else{h.className='hint warn';h.textContent=`「${V.d.ings[i].unit}」の重さが未設定（タップして設定）`;h.onclick=()=>openIng(r.g)}});
+    else{h.className='hint warn';h.textContent=`「${V.d.ings[i].unit}」の重さが未設定（タップして設定）`;h.onclick=()=>{const w=V.d.ings[i];openIng(r.g,{unit:w.unit,qty:w.qty})}}});
   const m=document.getElementById('emiss');if(m)m.textContent=C.miss?`計算に入っていない材料が${C.miss}つあります`:'';
 }
 function eSteps(){const d=V.d;d.ills=d.ills||[];while(d.ills.length<d.steps.length)d.ills.push('');document.getElementById('esteps').innerHTML=d.steps.map((s,i)=>{const il=d.ills[i];return`<div class="srow"><span class="drag" aria-label="ドラッグで並べ替え"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span><span class="num">${i+1}</span><textarea data-f="step" data-i="${i}" rows="2" placeholder="手順を入力">${esc(s)}</textarea><button class="x" data-act="sdel" data-i="${i}" aria-label="削除">×</button><button class="illb" data-act="ill" data-i="${i}">${ILLS[il]?`<span class="i">${ILLX(il)}</span>${esc(illName(il))}（変更）`:'＋ イラストを入れる'}</button></div>`}).join('')}
@@ -996,23 +997,29 @@ function symPop(btn,i){
 }
 
 /* ---------- 材料の登録・編集 ---------- */
-function regIng(name){V.y=scrollY;go({name:'ing',g:{id:newId(),name:name||'',alias:'',unit:'g',w:{},tbsp:null,base:{amt:100,unit:'g'},n:{},src:'自分'},isNew:true})}
-function openIng(g){V.y=scrollY;const isUser=S.ings.some(x=>x.id===g.id);const c=JSON.parse(JSON.stringify(g));if(!isUser){c.id=newId();c.src='表'}go({name:'ing',g:c,isNew:!isUser})}
+const DIRECTU=['g','kg','ml','L','cc','大さじ','小さじ','カップ'];
+function regIng(name,pre){V.y=scrollY;const g={id:newId(),name:name||'',alias:'',unit:'g',w:{},tbsp:null,base:{amt:100,unit:'g'},n:{},src:'自分'};let P=null;
+  if(pre&&pre.unit&&!NOBASE.includes(pre.unit)){P={unit:pre.unit,qty:num(pre.qty),su:1};g.unit=pre.unit;if(P.qty){g.base={amt:P.qty,unit:pre.unit};P.base=1}if(!DIRECTU.includes(pre.unit))P.w=pre.unit}
+  go({name:'ing',g,isNew:true,pre:P})}
+function openIng(g,pre){V.y=scrollY;const isUser=S.ings.some(x=>x.id===g.id);const c=JSON.parse(JSON.stringify(g));if(!isUser){c.id=newId();c.src='表'}let P=null;if(pre&&pre.unit&&!NOBASE.includes(pre.unit)&&!(c.w&&c.w[pre.unit])&&!DIRECTU.includes(pre.unit))P={unit:pre.unit,w:pre.unit};go({name:'ing',g:c,isNew:!isUser,pre:P})}
 const nf=(k,l,u,g)=>`<label class="nf"><span>${l}</span><input data-n="${k}" inputmode="decimal" value="${g.n[k]!=null&&g.n[k]!==''?esc(g.n[k]):''}" placeholder="0"><span>${u}</span></label>`;
-const wrow=(u,w)=>`<div class="wrow"><span class="mute">1</span><input class="wu" value="${esc(u)}" placeholder="個" style="text-align:left"><input class="wg" inputmode="decimal" value="${esc(w)}" placeholder="50"><span class="mute">g</span><button class="x" data-act="wdel" aria-label="削除">×</button></div>`;
+const wUnits=cur=>{const l=allUnits().filter(u=>!NOBASE.includes(u)&&!DIRECTU.includes(u));if(cur&&!l.includes(cur))l.push(cur);return l};
+const wrow=(u,w,pre)=>`<div class="wrow${pre?' pre':''}"><span class="mute">1</span><select class="wu" data-prev="${esc(u)}">${u?'':'<option value="" selected>単位</option>'}${wUnits(u).map(x=>`<option ${x===u?'selected':''}>${esc(x)}</option>`).join('')}<option value="__add">＋ 単位を追加</option></select><input class="wg" inputmode="decimal" value="${esc(w)}" placeholder="${pre?'重さ':'50'}"><span class="mute">g</span><button class="x" data-act="wdel" aria-label="削除">×</button></div>`;
 function vIng(){
-  const g=V.g;const wl=Object.entries(g.w||{});
+  const g=V.g;const wl=Object.entries(g.w||{}),P=V.pre;
+  const pdesc=P?[P.su?`レシピに入れたときの単位「${P.unit}」`:'',P.base?`栄養の「${P.qty}${P.unit}あたり」`:'',P.w?`重さの単位「1${P.w}」（重さのgは入力してください）`:''].filter(Boolean):[];
   app.innerHTML=`<div class="top"><button data-act="back">‹ もどる</button>${V.isNew?'':`<button class="del" data-act="gdel">${g.src==='変更'?'元に戻す':'削除'}</button>`}</div>
   <div class="eye">${V.isNew?'NEW INGREDIENT':'EDIT INGREDIENT'}</div>
   <input class="title-in" id="gname" value="${esc(g.name)}" placeholder="材料名" style="margin-top:4px">
+  ${pdesc.length?`<div class="pnote">オレンジの枠は、レシピの材料から入れた内容です：<br>${pdesc.map(t=>'・'+esc(t)).join('<br>')}</div>`:''}
   <div class="lbl"><span>別の呼び方・読みがな（「、」で区切る）</span></div><input id="galias" value="${esc(g.alias||'')}" placeholder="例：たまご、玉子">
-  <div class="lbl"><span>レシピに入れたときの単位</span></div><select id="gunit">${allUnits(Object.keys(g.w||{})).map(u=>`<option ${u===g.unit?'selected':''}>${esc(u)}</option>`).join('')}</select>
-  <div class="lbl"><span>重さ（g・ml・大さじ以外の単位で使うとき）</span></div>
-  <div id="wrows">${wl.map(([u,w])=>wrow(u,w)).join('')}</div>
+  <div class="lbl"><span>レシピに入れたときの単位${P&&P.su?'<span class="ptag">レシピから</span>':''}</span></div><select id="gunit" data-prev="${esc(g.unit)}" class="${P&&P.su?'pre':''}">${(()=>{const l=allUnits(Object.keys(g.w||{}));if(g.unit&&!l.includes(g.unit))l.push(g.unit);return l})().map(u=>`<option ${u===g.unit?'selected':''}>${esc(u)}</option>`).join('')}<option value="__add">＋ 単位を追加</option></select>
+  <div class="lbl"><span>重さ${P&&P.w?'<span class="ptag">レシピから</span>':''}（g・ml・大さじ以外の単位で使うとき）</span></div>
+  <div id="wrows">${wl.map(([u,w])=>wrow(u,w)).join('')}${P&&P.w?wrow(P.w,'',1):''}</div>
   <button class="addl" data-act="wadd"><span><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1.5v11M1.5 7h11"/></svg></span>単位の重さを追加（例：1個＝50g）</button>
   <div class="inl" style="margin-top:12px"><span>大さじ1 ＝</span><input id="gtbsp" inputmode="decimal" value="${esc(g.tbsp||'')}" placeholder="15" style="max-width:100px;text-align:right"><span>g（液体や調味料）</span></div>
-  <div class="lbl"><span>栄養</span><span style="display:flex;gap:14px"><button data-act="gweb">ウェブで調べる ›</button><button data-act="pfill">成分表から入れる ›</button></span></div>
-  <div class="inl" style="max-width:320px"><input id="gbamt" inputmode="decimal" value="${esc(g.base.amt)}" style="text-align:right"><select id="gbunit">${baseUnits(g).map(u=>`<option ${u===g.base.unit?'selected':''}>${esc(u)}</option>`).join('')}</select><span>あたり</span></div>
+  <div class="lbl"><span>栄養${P&&P.base?'<span class="ptag">レシピから</span>':''}</span><span style="display:flex;gap:14px"><button data-act="gweb">ウェブで調べる ›</button><button data-act="pfill">成分表から入れる ›</button></span></div>
+  <div class="inl${P&&P.base?' pre':''}" style="max-width:320px"><input id="gbamt" inputmode="decimal" value="${esc(g.base.amt)}" style="text-align:right"><select id="gbunit">${baseUnits(g).map(u=>`<option ${u===g.base.unit?'selected':''}>${esc(u)}</option>`).join('')}</select><span>あたり</span></div>
   <div class="ngrid">${NUT.map(([k,l,u])=>nf(k,l,u,g)).join('')}</div>
   <div class="bar"><button class="btn" data-act="gsave">${V.isNew&&!V.builtin?'登録する':'保存する'}</button></div>`;
 }
@@ -1209,7 +1216,7 @@ const ACT={
   pick:t=>{const i=+t.dataset.i,n=t.dataset.n,row=V.d.ings[i],k=norm(row.name);let g=null;{const nk=norm(n),hit=l=>l.find(x=>norm(x.name)===nk);g=hit(S.ings)||hit(FOODS)}
     const keep=g&&k&&keysOf(g).some(a=>a&&a!==k&&k.includes(a)); // 取り込んだ名前（例：パスタ(1.8mm)）はそのまま残す
     if(!keep)row.name=n;row.ref=n;
-    if(g){const okU=row.unit&&num(row.qty)!=null&&(row.unit===g.base.unit||grams(g,1,row.unit)!=null);if(!keep||!okU)row.unit=okU&&keep?row.unit:g.unit}
+    if(g&&!(row.imp&&row.unit)){const okU=row.unit&&num(row.qty)!=null&&(row.unit===g.base.unit||grams(g,1,row.unit)!=null);if(!keep||!okU)row.unit=okU&&keep?row.unit:g.unit}
     V.sg=null;V.sgIn=false;eIngs()},
   sgx:()=>{V.sg=null;document.querySelectorAll('.sug').forEach(s=>s.innerHTML='')},
   sym:t=>symPop(t,+t.dataset.i),
@@ -1262,9 +1269,12 @@ app.addEventListener('change',e=>{const t=e.target,f=t.dataset.f,i=+t.dataset.i;
     else if(f==='tu')d.tu=t.value;
     else if(f==='serv'){d.serv=t.value;upd()}else if(f==='time')d.time=t.value;
     else if(f==='iunit'&&t.value==='__add'){const row=d.ings[i];t.value=row.unit||'';unitEdit(-1,o=>{row.unit=o.name;eIngs()})}
-    else if(f==='iunit'){d.ings[i].unit=t.value;if(['少々','適量','お好みで'].includes(t.value)){d.ings[i].qty='';const q=document.querySelector(`[data-f=iqty][data-i="${i}"]`);if(q)q.value=''}upd()}
-    else if(f==='iname'){const row=d.ings[i],g=ingOf(row);if(g&&row.unit==='g'&&g.unit!=='g'){row.unit=g.unit;const sl=document.querySelector(`[data-f=iunit][data-i="${i}"]`);if(sl){const us=allUnits(Object.keys(g.w||{}));sl.innerHTML=us.map(u=>`<option ${u===row.unit?'selected':''}>${esc(u)}</option>`).join('')}upd()}}}
-  if(V.name==='ing'&&t.id==='gunit'){rebase(t.value);return}
+    else if(f==='iunit'){d.ings[i].unit=t.value;delete d.ings[i].imp;if(['少々','適量','お好みで'].includes(t.value)){d.ings[i].qty='';const q=document.querySelector(`[data-f=iqty][data-i="${i}"]`);if(q)q.value=''}upd()}
+    else if(f==='iname'){const row=d.ings[i],g=ingOf(row);if(g&&!row.imp&&row.unit==='g'&&g.unit!=='g'){row.unit=g.unit;const sl=document.querySelector(`[data-f=iunit][data-i="${i}"]`);if(sl){const us=allUnits(Object.keys(g.w||{}));sl.innerHTML=us.map(u=>`<option ${u===row.unit?'selected':''}>${esc(u)}</option>`).join('')}upd()}}}
+  if(V.name==='ing'&&t.value==='__add'&&(t.id==='gunit'||t.classList.contains('wu'))){const prev=t.dataset.prev||'';t.value=prev;
+    unitEdit(-1,o=>{if(![...t.options].some(x=>x.value===o.name))t.querySelector('option[value="__add"]').insertAdjacentHTML('beforebegin',`<option>${esc(o.name)}</option>`);t.value=o.name;t.dataset.prev=o.name;if(t.id==='gunit')rebase(o.name)});return}
+  if(V.name==='ing'&&t.classList&&t.classList.contains('wu')){t.dataset.prev=t.value;const e0=t.querySelector('option[value=""]');if(e0&&t.value)e0.remove();return}
+  if(V.name==='ing'&&t.id==='gunit'){t.dataset.prev=t.value;rebase(t.value);return}
   if(V.name==='settings'&&f==='age'){prof().age=+t.value;saveSettings();render()}
 });
 app.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.f==='step')lastStep=t;
