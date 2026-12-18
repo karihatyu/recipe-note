@@ -878,7 +878,7 @@ function applyParsed(R){
 }
 
 /* ---------- レシピ入力 ---------- */
-const APPVER='2026.12.18g';
+const APPVER='2026.12.18h';
 const SERV_OPTS=[1,2,3,4,5,6,7,8,9,10],TIME_OPTS=[5,10,15,20,25,30,40,50,60,70,80,90,100,110,120,150,180];
 function optsN(list,cur,suf){const c=String(cur||'').trim(),l=[...list];if(c&&num(c)!=null&&!l.includes(num(c)))l.push(num(c)),l.sort((a,b)=>a-b);return`<option value="" ${c?'':'selected'}>未選択</option>`+l.map(v=>`<option value="${v}" ${num(c)===v?'selected':''}>${v}${suf}</option>`).join('')}
 function blankRow(){return{sym:'・',name:'',qty:'',unit:'g'}}
